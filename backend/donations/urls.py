@@ -3,7 +3,7 @@ from .views import (
     DonationListCreateView, DonationDetailView, DonationCancelView,
     DonorMyDonationsView, CreateDonationRequestView, MyRequestsView,
     DonorIncomingRequestsView, ApproveRequestView, RejectRequestView,
-    AnalyticsSummaryView
+    CancelRequestView, AnalyticsSummaryView
 )
 
 urlpatterns = [
@@ -17,6 +17,7 @@ urlpatterns = [
     path('donor/requests/', DonorIncomingRequestsView.as_view(), name='donor-incoming-requests'),
     path('requests/<int:pk>/approve/', ApproveRequestView.as_view(), name='request-approve'),
     path('requests/<int:pk>/reject/', RejectRequestView.as_view(), name='request-reject'),
+    path('requests/<int:pk>/cancel/', CancelRequestView.as_view(), name='request-cancel'),
 
     path('analytics/summary/', AnalyticsSummaryView.as_view(), name='analytics-summary'),
 ]

@@ -17,7 +17,9 @@ export const AuthProvider = ({ children }) => {
           setUser(res.data);
         } catch (err) {
           console.error("Auth verify error:", err);
-          logout();
+          localStorage.removeItem('foodbridge_token');
+          setToken(null);
+          setUser(null);
         }
       }
       setLoading(false);
