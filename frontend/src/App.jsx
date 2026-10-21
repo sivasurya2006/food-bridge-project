@@ -284,12 +284,20 @@ export default function App() {
                 }
               />
 
-              {/* Protected Volunteer Routes */}
+              {/* Protected Volunteer Routes: EXACT 6 MODULES */}
+              <Route
+                path="/volunteer"
+                element={
+                  <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
+                    <VolunteerDashboard defaultTab="dashboard" />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/volunteer/dashboard"
                 element={
                   <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
-                    <VolunteerDashboard />
+                    <VolunteerDashboard defaultTab="dashboard" />
                   </ProtectedRoute>
                 }
               />
@@ -297,7 +305,23 @@ export default function App() {
                 path="/volunteer/tasks"
                 element={
                   <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
-                    <AvailableTasks />
+                    <VolunteerDashboard defaultTab="tasks" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/volunteer/find"
+                element={
+                  <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
+                    <VolunteerDashboard defaultTab="tasks" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/volunteer/deliveries"
+                element={
+                  <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
+                    <VolunteerDashboard defaultTab="deliveries" />
                   </ProtectedRoute>
                 }
               />
@@ -305,7 +329,31 @@ export default function App() {
                 path="/volunteer/my-tasks"
                 element={
                   <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
-                    <MyVolunteerTasks />
+                    <VolunteerDashboard defaultTab="deliveries" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/volunteer/schedule"
+                element={
+                  <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
+                    <VolunteerDashboard defaultTab="schedule" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/volunteer/impact"
+                element={
+                  <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
+                    <VolunteerDashboard defaultTab="impact" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/volunteer/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['VOLUNTEER', 'ADMIN']}>
+                    <VolunteerDashboard defaultTab="profile" />
                   </ProtectedRoute>
                 }
               />

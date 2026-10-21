@@ -55,6 +55,17 @@ export default function Navbar() {
       const tabName = path.replace('/ngo/', '');
       return location.pathname === path || (location.pathname.startsWith('/ngo') && location.search.includes(`tab=${tabName}`));
     }
+    if (path === '/volunteer/dashboard') {
+      return (location.pathname === '/volunteer/dashboard' || location.pathname === '/volunteer') && (!location.search || location.search.includes('tab=dashboard'));
+    }
+    if (path.startsWith('/volunteer/')) {
+      const tabName = path.replace('/volunteer/', '');
+      return location.pathname === path || (location.pathname.startsWith('/volunteer') && (
+        location.search.includes(`tab=${tabName}`) ||
+        (tabName === 'tasks' && location.pathname === '/volunteer/tasks') ||
+        (tabName === 'deliveries' && location.pathname === '/volunteer/my-tasks')
+      ));
+    }
     return location.pathname === path;
   };
 
@@ -69,11 +80,15 @@ export default function Navbar() {
             ? 'bg-purple-700 text-white shadow-sm shadow-purple-700/30 font-bold'
             : isNGO
             ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30 font-bold'
+            : isVolunteer
+            ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30 font-bold'
             : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 font-bold')
         : (isAdmin
             ? 'text-gray-600 hover:text-purple-800 hover:bg-purple-50/70'
             : isNGO
             ? 'text-gray-600 hover:text-blue-800 hover:bg-blue-50/70'
+            : isVolunteer
+            ? 'text-gray-600 hover:text-amber-800 hover:bg-amber-50/70'
             : 'text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/70')
     }
   `;
@@ -110,7 +125,7 @@ export default function Navbar() {
         {/* User Role Card */}
         {user && (
           <Link
-            to={isDonor ? '/donor/profile' : isAdmin ? '/admin/settings' : isNGO ? '/ngo/profile' : '/profile'}
+            to={isDonor ? '/donor/profile' : isAdmin ? '/admin/settings' : isNGO ? '/ngo/profile' : isVolunteer ? '/volunteer/profile' : '/profile'}
             onClick={closeMobile}
             className={`p-3 bg-slate-50 hover:bg-slate-100/90 border border-slate-200/80 ${isAdmin ? 'hover:border-purple-300' : 'hover:border-emerald-300'} rounded-2xl flex items-center gap-3 transition group`}
             title="Click to view & edit your profile"
@@ -381,8 +396,63 @@ export default function Navbar() {
                 </button>
               </nav>
             </div>
+          ) : isVolunteer ? (
+            /* Dedicated Volunteer Navigation: EXACT 6 MODULES */
+            <div>
+              <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-amber-700 uppercase">
+                Volunteer Transport Hub
+              </div>
+              <nav className="space-y-1">
+                {/* 1. Dashboard */}
+                <Link to="/volunteer/dashboard" onClick={closeMobile} className={navItemClass('/volunteer/dashboard')}>
+                  <LayoutDashboard className="w-4 h-4 shrink-0" />
+                  <span>1. Dashboard</span>
+                </Link>
+
+                {/* 2. Find Pickup Tasks */}
+                <Link to="/volunteer/tasks" onClick={closeMobile} className={navItemClass('/volunteer/tasks')}>
+                  <Utensils className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span className="flex-1">2. Find Pickup Tasks</span>
+                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">Open</span>
+                </Link>
+
+                {/* 3. My Deliveries */}
+                <Link to="/volunteer/deliveries" onClick={closeMobile} className={navItemClass('/volunteer/deliveries')}>
+                  <Truck className="w-4 h-4 shrink-0 text-blue-600" />
+                  <span>3. My Deliveries</span>
+                </Link>
+
+                {/* 4. Schedule & Availability */}
+                <Link to="/volunteer/schedule" onClick={closeMobile} className={navItemClass('/volunteer/schedule')}>
+                  <Clock className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>4. Schedule &amp; Availability</span>
+                </Link>
+
+                {/* 5. My Impact */}
+                <Link to="/volunteer/impact" onClick={closeMobile} className={navItemClass('/volunteer/impact')}>
+                  <BarChart3 className="w-4 h-4 shrink-0 text-purple-600" />
+                  <span>5. My Impact</span>
+                </Link>
+
+                {/* 6. My Profile */}
+                <Link to="/volunteer/profile" onClick={closeMobile} className={navItemClass('/volunteer/profile')}>
+                  <User className="w-4 h-4 shrink-0 text-teal-600" />
+                  <span>6. My Profile</span>
+                </Link>
+
+                {/* 7. Logout */}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-rose-700 hover:bg-rose-50 transition cursor-pointer text-left"
+                >
+                  <LogOut className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span>Logout</span>
+                </button>
+              </nav>
+            </div>
           ) : (
-            /* Standard Navigation for Public / Non-Admin Users */
+            /* Standard Navigation for Public / Unauthenticated Users */
             <>
               {/* Main Public Exploration */}
               <div>
@@ -408,34 +478,6 @@ export default function Navbar() {
                   </Link>
                 </nav>
               </div>
-
-              {/* Role-Specific Portal Links */}
-              {user && (
-                <div className="pt-2 border-t border-gray-100">
-                  <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
-                    {user.role} Workspace
-                  </div>
-                  <nav className="space-y-1">
-
-                    {isVolunteer && (
-                      <>
-                        <Link to="/volunteer/dashboard" onClick={closeMobile} className={navItemClass('/volunteer/dashboard')}>
-                          <Truck className="w-4 h-4 shrink-0" />
-                          <span>Volunteer Hub</span>
-                        </Link>
-                        <Link to="/volunteer/tasks" onClick={closeMobile} className={navItemClass('/volunteer/tasks')}>
-                          <Utensils className="w-4 h-4 shrink-0" />
-                          <span>Available Tasks</span>
-                        </Link>
-                        <Link to="/profile" onClick={closeMobile} className={navItemClass('/profile')}>
-                          <User className="w-4 h-4 shrink-0" />
-                          <span>My Profile</span>
-                        </Link>
-                      </>
-                    )}
-                  </nav>
-                </div>
-              )}
             </>
           )}
         </div>
