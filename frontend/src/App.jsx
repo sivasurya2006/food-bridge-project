@@ -1,34 +1,45 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Public Pages
-import Login from './pages/public/Login';
-import Register from './pages/public/Register';
-import Home from './pages/public/Home';
-import ExploreDonations from './pages/public/ExploreDonations';
-import DonationDetail from './pages/public/DonationDetail';
-import HowItWorks from './pages/public/HowItWorks';
-import SafetyGuidelines from './pages/public/SafetyGuidelines';
+// Lazy-loaded routes for code-splitting and instant initial page load
+const Login = lazy(() => import('./pages/public/Login'));
+const Register = lazy(() => import('./pages/public/Register'));
+const Home = lazy(() => import('./pages/public/Home'));
+const ExploreDonations = lazy(() => import('./pages/public/ExploreDonations'));
+const DonationDetail = lazy(() => import('./pages/public/DonationDetail'));
+const HowItWorks = lazy(() => import('./pages/public/HowItWorks'));
+const SafetyGuidelines = lazy(() => import('./pages/public/SafetyGuidelines'));
 
 // Role Dashboards & Pages
-import DonorDashboard from './pages/donor/DonorDashboard';
-import CreateDonation from './pages/donor/CreateDonation';
-import IncomingRequests from './pages/donor/IncomingRequests';
+const DonorDashboard = lazy(() => import('./pages/donor/DonorDashboard'));
+const CreateDonation = lazy(() => import('./pages/donor/CreateDonation'));
+const IncomingRequests = lazy(() => import('./pages/donor/IncomingRequests'));
 
-import NgoDashboard from './pages/ngo/NgoDashboard';
-import NgoRequests from './pages/ngo/NgoRequests';
+const NgoDashboard = lazy(() => import('./pages/ngo/NgoDashboard'));
+const NgoRequests = lazy(() => import('./pages/ngo/NgoRequests'));
 
-import VolunteerDashboard from './pages/volunteer/VolunteerDashboard';
-import AvailableTasks from './pages/volunteer/AvailableTasks';
-import MyVolunteerTasks from './pages/volunteer/MyVolunteerTasks';
+const VolunteerDashboard = lazy(() => import('./pages/volunteer/VolunteerDashboard'));
+const AvailableTasks = lazy(() => import('./pages/volunteer/AvailableTasks'));
+const MyVolunteerTasks = lazy(() => import('./pages/volunteer/MyVolunteerTasks'));
 
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminProfile from './pages/admin/AdminProfile';
-import Profile from './pages/public/Profile';
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
+const Profile = lazy(() => import('./pages/public/Profile'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[50vh] flex flex-col items-center justify-center space-y-3 p-8 animate-pulse">
+      <div className="w-10 h-10 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600">
+        <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+      <p className="text-xs font-semibold text-slate-400">Loading FoodBridge...</p>
+    </div>
+  );
+}
 
 // Entry router component for '/'
 function InitialEntry() {
@@ -87,7 +98,8 @@ export default function App() {
     <AuthProvider>
       <Router>
         <AppLayout>
-          <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
             {/* Initial Website Entry: Login page for unauthenticated users, Role Dashboard for authenticated */}
             <Route path="/" element={<InitialEntry />} />
             <Route path="/login" element={<Login />} />
@@ -458,6 +470,7 @@ export default function App() {
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+          </Suspense>
           </AppLayout>
         </Router>
       </AuthProvider>

@@ -11,5 +11,28 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
-  }
+  },
+  build: {
+    cssCodeSplit: true,
+    sourcemap: false,
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom')) {
+              return 'vendor-react';
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons';
+            }
+            if (id.includes('axios')) {
+              return 'vendor-network';
+            }
+            return 'vendor-other';
+          }
+        },
+      },
+    },
+  },
 })

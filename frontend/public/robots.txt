@@ -1,0 +1,17 @@
+# FoodBridge Surplus Food Rescue Robots
+User-agent: *
+Allow: /
+Allow: /home
+Allow: /donations
+Allow: /how-it-works
+Allow: /safety
+Allow: /login
+Allow: /register
+
+# Private Portals
+Disallow: /admin/
+Disallow: /donor/
+Disallow: /ngo/
+Disallow: /volunteer/
+
+Sitemap: /sitemap.xml

@@ -88,50 +88,97 @@ export default function AdminDashboard({ defaultTab = 'dashboard' }) {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [
-        statsRes,
-        detailedRes,
-        orgRes,
-        reqRes,
-        donRes,
-        userRes,
-        compRes,
-        settingsRes,
-        notifRes,
-      ] = await Promise.allSettled([
-        api.getAnalyticsSummary(),
-        api.getAdminAnalyticsDetailed(),
-        api.getOrganizations(),
-        api.getDonorIncomingRequests(),
-        api.getDonations(),
-        api.getAdminUsers(),
-        api.getAdminComplaints(),
-        api.getAdminSettings(),
-        api.getNotifications(),
-      ]);
-
-      const extractArray = (res) => {
-        if (!res || res.status !== 'fulfilled' || !res.value?.data) return [];
-        const d = res.value.data;
-        if (Array.isArray(d)) return d;
-        if (Array.isArray(d.results)) return d.results;
-        return [];
-      };
-
-      if (statsRes.status === 'fulfilled' && statsRes.value?.data) setStats(statsRes.value.data);
-      if (detailedRes.status === 'fulfilled' && detailedRes.value?.data) setDetailedAnalytics(detailedRes.value.data);
-      setOrganizations(extractArray(orgRes));
-      setRequests(extractArray(reqRes));
-      setDonations(extractArray(donRes));
-      setUsersList(extractArray(userRes));
-      setComplaints(extractArray(compRes));
-      if (settingsRes.status === 'fulfilled' && settingsRes.value?.data) {
-        setPlatformSettings((prev) => ({ ...prev, ...settingsRes.value.data }));
+      // Prioritize fast initial paint: fetch active tab requirements and top summary
+      const initialRequests = [api.getAnalyticsSummary()];
+      if (activeTab === 'settings') {
+        initialRequests.push(api.getAdminSettings());
+      } else if (activeTab === 'users') {
+        initialRequests.push(api.getAdminUsers());
+      } else if (activeTab === 'ngos') {
+        initialRequests.push(api.getOrganizations());
+      } else if (activeTab === 'donations') {
+        initialRequests.push(api.getDonations());
+      } else if (activeTab === 'deliveries') {
+        initialRequests.push(api.getDonorIncomingRequests());
+      } else if (activeTab === 'complaints') {
+        initialRequests.push(api.getAdminComplaints());
+      } else if (activeTab === 'notifications') {
+        initialRequests.push(api.getNotifications());
       }
-      setNotifications(extractArray(notifRes));
+
+      const initialResults = await Promise.allSettled(initialRequests);
+      if (initialResults[0]?.status === 'fulfilled' && initialResults[0].value?.data) {
+        setStats(initialResults[0].value.data);
+      }
+      if (initialResults[1]?.status === 'fulfilled' && initialResults[1].value?.data) {
+        const val = initialResults[1].value.data;
+        if (activeTab === 'settings') {
+          setPlatformSettings((prev) => ({ ...prev, ...val }));
+        } else if (activeTab === 'users') {
+          setUsersList(Array.isArray(val) ? val : (val.results || []));
+        } else if (activeTab === 'ngos') {
+          setOrganizations(Array.isArray(val) ? val : (val.results || []));
+        } else if (activeTab === 'donations') {
+          setDonations(Array.isArray(val) ? val : (val.results || []));
+        } else if (activeTab === 'deliveries') {
+          setRequests(Array.isArray(val) ? val : (val.results || []));
+        } else if (activeTab === 'complaints') {
+          setComplaints(Array.isArray(val) ? val : (val.results || []));
+        } else if (activeTab === 'notifications') {
+          setNotifications(Array.isArray(val) ? val : (val.results || []));
+        }
+      }
+
+      // Mark page as ready immediately for ultra-fast FCP/LCP
+      setLoading(false);
+
+      // Non-blocking background fetch for other secondary tabs
+      setTimeout(async () => {
+        try {
+          const [
+            detailedRes,
+            orgRes,
+            reqRes,
+            donRes,
+            userRes,
+            compRes,
+            settingsRes,
+            notifRes,
+          ] = await Promise.allSettled([
+            api.getAdminAnalyticsDetailed(),
+            api.getOrganizations(),
+            api.getDonorIncomingRequests(),
+            api.getDonations(),
+            api.getAdminUsers(),
+            api.getAdminComplaints(),
+            api.getAdminSettings(),
+            api.getNotifications(),
+          ]);
+
+          const extractArray = (res) => {
+            if (!res || res.status !== 'fulfilled' || !res.value?.data) return [];
+            const d = res.value.data;
+            if (Array.isArray(d)) return d;
+            if (Array.isArray(d.results)) return d.results;
+            return [];
+          };
+
+          if (detailedRes.status === 'fulfilled' && detailedRes.value?.data) setDetailedAnalytics(detailedRes.value.data);
+          if (orgRes.status === 'fulfilled') setOrganizations(extractArray(orgRes));
+          if (reqRes.status === 'fulfilled') setRequests(extractArray(reqRes));
+          if (donRes.status === 'fulfilled') setDonations(extractArray(donRes));
+          if (userRes.status === 'fulfilled') setUsersList(extractArray(userRes));
+          if (compRes.status === 'fulfilled') setComplaints(extractArray(compRes));
+          if (settingsRes.status === 'fulfilled' && settingsRes.value?.data) {
+            setPlatformSettings((prev) => ({ ...prev, ...settingsRes.value.data }));
+          }
+          if (notifRes.status === 'fulfilled') setNotifications(extractArray(notifRes));
+        } catch (bgErr) {
+          console.debug('Background load non-critical error:', bgErr);
+        }
+      }, 50);
     } catch (err) {
       console.error('Admin data load error:', err);
-    } finally {
       setLoading(false);
     }
   };
@@ -1452,42 +1499,50 @@ export default function AdminDashboard({ defaultTab = 'dashboard' }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Platform Brand Name</label>
+                <label htmlFor="settings_platform_name" className="block text-xs font-bold text-gray-700 mb-1.5">Platform Brand Name</label>
                 <input
+                  id="settings_platform_name"
+                  name="platform_name"
                   type="text"
                   value={platformSettings.platform_name || ''}
                   onChange={(e) => setPlatformSettings((prev) => ({ ...prev, platform_name: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Emergency Rescue Hotline</label>
+                <label htmlFor="settings_emergency_hotline" className="block text-xs font-bold text-gray-700 mb-1.5">Emergency Rescue Hotline</label>
                 <input
+                  id="settings_emergency_hotline"
+                  name="emergency_hotline"
                   type="text"
                   value={platformSettings.emergency_hotline || ''}
                   onChange={(e) => setPlatformSettings((prev) => ({ ...prev, emergency_hotline: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Support &amp; Grievance Email</label>
+                <label htmlFor="settings_support_email" className="block text-xs font-bold text-gray-700 mb-1.5">Support &amp; Grievance Email</label>
                 <input
+                  id="settings_support_email"
+                  name="support_email"
                   type="email"
                   value={platformSettings.support_email || ''}
                   onChange={(e) => setPlatformSettings((prev) => ({ ...prev, support_email: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Auto-Expiry Window (Hours)</label>
+                <label htmlFor="settings_auto_expire_hours" className="block text-xs font-bold text-gray-700 mb-1.5">Auto-Expiry Window (Hours)</label>
                 <input
+                  id="settings_auto_expire_hours"
+                  name="auto_expire_hours"
                   type="number"
                   value={platformSettings.auto_expire_hours || '12'}
                   onChange={(e) => setPlatformSettings((prev) => ({ ...prev, auto_expire_hours: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -1496,7 +1551,7 @@ export default function AdminDashboard({ defaultTab = 'dashboard' }) {
               <button
                 type="submit"
                 disabled={actionLoading === 'save-settings'}
-                className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-4 h-4" /> Save Platform Settings
               </button>
@@ -1514,74 +1569,95 @@ export default function AdminDashboard({ defaultTab = 'dashboard' }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">First Name</label>
+                <label htmlFor="admin_first_name" className="block text-xs font-bold text-gray-700 mb-1.5">First Name</label>
                 <input
+                  id="admin_first_name"
+                  name="first_name"
                   type="text"
+                  autoComplete="given-name"
                   value={profileForm.first_name}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, first_name: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Last Name</label>
+                <label htmlFor="admin_last_name" className="block text-xs font-bold text-gray-700 mb-1.5">Last Name</label>
                 <input
+                  id="admin_last_name"
+                  name="last_name"
                   type="text"
+                  autoComplete="family-name"
                   value={profileForm.last_name}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, last_name: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Email Address</label>
+                <label htmlFor="admin_profile_email" className="block text-xs font-bold text-gray-700 mb-1.5">Email Address</label>
                 <input
+                  id="admin_profile_email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={profileForm.email}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, email: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Phone Number</label>
+                <label htmlFor="admin_profile_phone" className="block text-xs font-bold text-gray-700 mb-1.5">Phone Number</label>
                 <input
+                  id="admin_profile_phone"
+                  name="phone"
                   type="text"
+                  autoComplete="tel"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Office / HQ Address</label>
+                <label htmlFor="admin_profile_address" className="block text-xs font-bold text-gray-700 mb-1.5">Office / HQ Address</label>
                 <input
+                  id="admin_profile_address"
+                  name="address"
                   type="text"
+                  autoComplete="street-address"
                   value={profileForm.address}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, address: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">New Password (Optional)</label>
+                <label htmlFor="admin_new_password" className="block text-xs font-bold text-gray-700 mb-1.5">New Password (Optional)</label>
                 <input
+                  id="admin_new_password"
+                  name="new_password"
                   type="password"
+                  autoComplete="new-password"
                   placeholder="Leave blank to keep current"
                   value={profileForm.new_password}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, new_password: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Confirm New Password</label>
+                <label htmlFor="admin_confirm_password" className="block text-xs font-bold text-gray-700 mb-1.5">Confirm New Password</label>
                 <input
+                  id="admin_confirm_password"
+                  name="confirm_password"
                   type="password"
+                  autoComplete="new-password"
                   placeholder="Repeat new password"
                   value={profileForm.confirm_password}
                   onChange={(e) => setProfileForm((prev) => ({ ...prev, confirm_password: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -1590,7 +1666,7 @@ export default function AdminDashboard({ defaultTab = 'dashboard' }) {
               <button
                 type="submit"
                 disabled={actionLoading === 'save-profile'}
-                className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-4 h-4" /> Save Admin Profile
               </button>

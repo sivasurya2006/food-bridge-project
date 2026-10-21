@@ -734,8 +734,12 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════
           MOBILE: Top Header Bar (when on mobile viewports)
       ══════════════════════════════════════════════════════════════ */}
-      <header className="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 h-15 flex items-center justify-between">
-        <Link to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'} className="flex items-center gap-2">
+      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 h-15 flex items-center justify-between">
+        <Link
+          to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'}
+          className="flex items-center gap-2"
+          aria-label="FoodBridge Platform Home"
+        >
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-xs">
             <HeartHandshake className="w-4.5 h-4.5" />
           </div>
@@ -746,13 +750,14 @@ export default function Navbar() {
 
         {user ? (
           <div className="flex items-center gap-2">
-            {/* Mobile Demo Account Switcher Button */}
+            {/* Quick Demo Switcher */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setDemoDropdownOpen(!demoDropdownOpen)}
-                className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-1 text-[11px] font-bold transition"
+                className="min-h-[36px] px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
                 title="Quick Demo Role Switch"
+                aria-label="Open Demo Account Switcher"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                 <span className="hidden xs:inline">Demo</span>
@@ -765,28 +770,28 @@ export default function Navbar() {
                   </div>
                   <button
                     onClick={() => handleDemoSwitch('DONOR')}
-                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between cursor-pointer"
                   >
                     <span>🏨 Donor</span>
                     {isDonor && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
                   </button>
                   <button
                     onClick={() => handleDemoSwitch('NGO')}
-                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between cursor-pointer"
                   >
                     <span>🤝 NGO</span>
                     {isNGO && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
                   </button>
                   <button
                     onClick={() => handleDemoSwitch('VOLUNTEER')}
-                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between cursor-pointer"
                   >
                     <span>🚴 Volunteer</span>
                     {isVolunteer && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
                   </button>
                   <button
                     onClick={() => handleDemoSwitch('ADMIN')}
-                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between cursor-pointer"
                   >
                     <span>🛡️ Platform Admin</span>
                     {isAdmin && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
@@ -801,9 +806,10 @@ export default function Navbar() {
               to={profileLink}
               className="w-8 h-8 rounded-lg overflow-hidden bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300"
               title="My Profile"
+              aria-label="View and Edit Profile"
             >
               {user.avatar ? (
-                <img src={user.avatar} alt={user.username} className="w-full h-full object-cover" />
+                <img src={user.avatar} alt={user.username} className="w-full h-full object-cover" width="32" height="32" loading="lazy" />
               ) : (
                 <span className="uppercase">{user.username.slice(0, 2)}</span>
               )}
@@ -846,7 +852,8 @@ export default function Navbar() {
                 <Link
                   key={tab.path}
                   to={tab.path}
-                  className="relative -top-3.5 flex flex-col items-center justify-center group shrink-0 px-2"
+                  aria-label={tab.label}
+                  className="relative -top-3.5 flex flex-col items-center justify-center group shrink-0 px-2 min-h-[44px]"
                 >
                   <div
                     className={`w-11 h-11 rounded-full bg-gradient-to-tr ${centerGradient} text-white flex items-center justify-center shadow-lg group-hover:scale-105 active:scale-95 transition-all ${
@@ -878,7 +885,8 @@ export default function Navbar() {
                   key="bottom-more-trigger"
                   type="button"
                   onClick={() => setBottomSheetOpen(!bottomSheetOpen)}
-                  className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center cursor-pointer ${
+                  aria-label="Open Full Navigation Menu"
+                  className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center cursor-pointer min-h-[44px] ${
                     active
                       ? (isAdmin
                           ? 'text-purple-700 font-bold'
@@ -912,7 +920,8 @@ export default function Navbar() {
               <Link
                 key={tab.path || idx}
                 to={tab.path}
-                className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center ${
+                aria-label={tab.label}
+                className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center min-h-[44px] ${
                   active
                     ? (isAdmin
                         ? 'text-purple-700 font-bold'
