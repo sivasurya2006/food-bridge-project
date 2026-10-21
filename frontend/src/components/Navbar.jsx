@@ -13,17 +13,18 @@ export default function Navbar() {
   const { user, logout, demoLogin, isDonor, isNGO, isVolunteer, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
   const [demoDropdownOpen, setDemoDropdownOpen] = useState(false);
 
   const handleLogout = async () => {
+    setBottomSheetOpen(false);
     await logout();
     navigate('/login');
   };
 
   const handleDemoSwitch = async (role) => {
     setDemoDropdownOpen(false);
-    setMobileMenuOpen(false);
+    setBottomSheetOpen(false);
     const res = await demoLogin(role);
     if (res.success) {
       if (role === 'DONOR') navigate('/donor/dashboard');
@@ -93,17 +94,95 @@ export default function Navbar() {
     }
   `;
 
-  const bottomNavRef = useRef(null);
-
-  // Auto-scroll active bottom nav button into view smoothly
+  // Close mobile bottom sheet when route changes
   useEffect(() => {
-    if (bottomNavRef.current) {
-      const activeEl = bottomNavRef.current.querySelector('[data-active="true"]');
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      }
-    }
+    setBottomSheetOpen(false);
   }, [location.pathname, location.search]);
+
+  // 5 Primary Instagram / Spotify style Bottom Tabs
+  const instagramTabs = useMemo(() => {
+    if (isAdmin) {
+      return [
+        { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/admin/users', label: 'Users', icon: Users },
+        { path: '/admin/donations', label: 'Donations', icon: Utensils, isCenterAction: true },
+        { path: '/admin/ngos', label: 'NGOs', icon: ShieldCheck, badge: 'New' },
+        { isMenuTrigger: true, label: 'More', icon: Menu },
+      ];
+    }
+    if (isDonor) {
+      return [
+        { path: '/donor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/donor/donations', label: 'Donations', icon: Utensils },
+        { path: '/donor/create', label: 'Donate', icon: PlusCircle, isCenterAction: true },
+        { path: '/donor/requests', label: 'Requests', icon: Inbox },
+        { isMenuTrigger: true, label: 'More', icon: Menu },
+      ];
+    }
+    if (isNGO) {
+      return [
+        { path: '/ngo/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/ngo/find', label: 'Find Food', icon: Utensils },
+        { path: '/ngo/request', label: 'Request', icon: PlusCircle, isCenterAction: true },
+        { path: '/ngo/deliveries', label: 'Deliveries', icon: Truck },
+        { isMenuTrigger: true, label: 'More', icon: Menu },
+      ];
+    }
+    if (isVolunteer) {
+      return [
+        { path: '/volunteer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/volunteer/tasks', label: 'Find Tasks', icon: Utensils, isCenterAction: true },
+        { path: '/volunteer/deliveries', label: 'Deliveries', icon: Truck },
+        { path: '/volunteer/schedule', label: 'Schedule', icon: Clock },
+        { isMenuTrigger: true, label: 'More', icon: Menu },
+      ];
+    }
+    // Guest
+    return [
+      { path: '/home', label: 'Home', icon: Home },
+      { path: '/donations', label: 'Explore', icon: Utensils },
+      { path: '/how-it-works', label: 'How Works', icon: Info },
+      { path: '/safety', label: 'Safety', icon: Shield },
+      { path: '/login', label: 'Sign In', icon: User },
+    ];
+  }, [isAdmin, isDonor, isNGO, isVolunteer]);
+
+  const isMoreActive = useMemo(() => {
+    if (isDonor) {
+      return ['/donor/pickups', '/donor/history', '/donor/analytics', '/donor/notifications', '/donor/profile'].some(p => isActive(p));
+    }
+    if (isNGO) {
+      return ['/ngo/receipts', '/ngo/history', '/ngo/distribution', '/ngo/analytics', '/ngo/notifications', '/ngo/profile'].some(p => isActive(p));
+    }
+    if (isVolunteer) {
+      return ['/volunteer/impact', '/volunteer/profile'].some(p => isActive(p));
+    }
+    if (isAdmin) {
+      return ['/admin/deliveries', '/admin/complaints', '/admin/analytics', '/admin/notifications', '/admin/settings'].some(p => isActive(p));
+    }
+    return false;
+  }, [location.pathname, location.search, isDonor, isNGO, isVolunteer, isAdmin]);
+
+  const roleTitle = isAdmin
+    ? 'Admin Control Center'
+    : isNGO
+    ? 'NGO Control Center'
+    : isVolunteer
+    ? 'Volunteer Transport Hub'
+    : isDonor
+    ? 'Donor Control Center'
+    : 'FoodBridge Menu';
+
+  const profileLink = isDonor
+    ? '/donor/profile'
+    : isAdmin
+    ? '/admin/settings'
+    : isNGO
+    ? '/ngo/profile'
+    : isVolunteer
+    ? '/volunteer/profile'
+    : '/profile';
+
 
   // Mobile Bottom Navigation item list for the current role (All buttons at the bottom)
   const bottomNavItems = useMemo(() => {
@@ -719,7 +798,7 @@ export default function Navbar() {
             <NotificationDropdown />
 
             <Link
-              to={isDonor ? '/donor/profile' : isAdmin ? '/admin/settings' : isNGO ? '/ngo/profile' : isVolunteer ? '/volunteer/profile' : '/profile'}
+              to={profileLink}
               className="w-8 h-8 rounded-lg overflow-hidden bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300"
               title="My Profile"
             >
@@ -729,15 +808,6 @@ export default function Navbar() {
                 <span className="uppercase">{user.username.slice(0, 2)}</span>
               )}
             </Link>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 border border-gray-200"
-              aria-label="Toggle full navigation drawer"
-              title="Full Menu Drawer"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -752,64 +822,123 @@ export default function Navbar() {
       </header>
 
       {/* ═══════════════════════════════════════════════════════════
-          MOBILE: Fixed Bottom Navigation Bar (ALL buttons at the bottom!)
+          MOBILE: Fixed Instagram / Spotify Style Bottom Bar
       ══════════════════════════════════════════════════════════════ */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-1 py-1 safe-area-bottom"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_24px_rgba(0,0,0,0.08)] px-2 py-1 safe-area-bottom"
       >
-        <div
-          ref={bottomNavRef}
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth touch-pan-x px-1"
-        >
-          {bottomNavItems.map((item, idx) => {
-            if (item.isLogout) {
+        <div className="flex items-center justify-around w-full max-w-lg mx-auto">
+          {instagramTabs.map((tab, idx) => {
+            // Center elevated action button (like Instagram '+' create post button)
+            if (tab.isCenterAction) {
+              const active = isActive(tab.path);
+              const Icon = tab.icon;
+              const centerGradient = isAdmin
+                ? 'from-purple-700 to-indigo-600 shadow-purple-600/30'
+                : isNGO
+                ? 'from-blue-600 to-indigo-500 shadow-blue-600/30'
+                : isVolunteer
+                ? 'from-amber-600 to-orange-500 shadow-amber-600/30'
+                : 'from-emerald-600 to-teal-500 shadow-emerald-600/30';
+
+              return (
+                <Link
+                  key={tab.path}
+                  to={tab.path}
+                  className="relative -top-3.5 flex flex-col items-center justify-center group shrink-0 px-2"
+                >
+                  <div
+                    className={`w-11 h-11 rounded-full bg-gradient-to-tr ${centerGradient} text-white flex items-center justify-center shadow-lg group-hover:scale-105 active:scale-95 transition-all ${
+                      active ? 'ring-3 ring-emerald-200' : ''
+                    }`}
+                  >
+                    <Icon className="w-5.5 h-5.5 stroke-[2.3]" />
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold mt-0.5 tracking-tight ${
+                      active
+                        ? (isAdmin ? 'text-purple-700' : isNGO ? 'text-blue-700' : isVolunteer ? 'text-amber-700' : 'text-emerald-700')
+                        : 'text-gray-600'
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
+                </Link>
+              );
+            }
+
+            // More / Menu button that triggers Instagram / Spotify Bottom Sheet
+            if (tab.isMenuTrigger) {
+              const active = bottomSheetOpen || isMoreActive;
+              const Icon = tab.icon;
+
               return (
                 <button
-                  key="mobile-bottom-logout"
+                  key="bottom-more-trigger"
                   type="button"
-                  onClick={handleLogout}
-                  className="flex flex-col items-center justify-center shrink-0 min-w-[62px] py-1 px-1.5 rounded-xl text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                  title="Logout"
+                  onClick={() => setBottomSheetOpen(!bottomSheetOpen)}
+                  className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center cursor-pointer ${
+                    active
+                      ? (isAdmin
+                          ? 'text-purple-700 font-bold'
+                          : isNGO
+                          ? 'text-blue-700 font-bold'
+                          : isVolunteer
+                          ? 'text-amber-700 font-bold'
+                          : 'text-emerald-700 font-bold')
+                      : 'text-gray-500 hover:text-gray-800'
+                  }`}
+                  title="All Features Menu"
                 >
-                  <LogOut className="w-5 h-5 shrink-0 text-rose-600 mb-0.5" />
-                  <span className="text-[10px] font-bold leading-tight truncate max-w-[60px]">
-                    {item.label}
+                  <div className="relative">
+                    <Icon className="w-5 h-5 mb-0.5" />
+                    {isMoreActive && (
+                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+                    )}
+                  </div>
+                  <span className="text-[10px] font-semibold tracking-tight truncate max-w-[60px] block">
+                    {tab.label}
                   </span>
                 </button>
               );
             }
 
-            const active = isActive(item.path);
-            const Icon = item.icon;
+            // Regular navigation button
+            const active = isActive(tab.path);
+            const Icon = tab.icon;
 
             return (
               <Link
-                key={item.path || idx}
-                to={item.path}
-                data-active={active}
-                className={`flex flex-col items-center justify-center shrink-0 min-w-[62px] py-1 px-1.5 rounded-xl transition text-center ${
+                key={tab.path || idx}
+                to={tab.path}
+                className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center ${
                   active
-                    ? `${mobileActiveStyle} scale-102`
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                    ? (isAdmin
+                        ? 'text-purple-700 font-bold'
+                        : isNGO
+                        ? 'text-blue-700 font-bold'
+                        : isVolunteer
+                        ? 'text-amber-700 font-bold'
+                        : 'text-emerald-700 font-bold')
+                    : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                <div className="relative flex items-center justify-center">
-                  <Icon className="w-5 h-5 shrink-0 mb-0.5" />
-                  {item.badge && (
-                    <span
-                      className={`absolute -top-1 -right-2 px-1 py-0 text-[8px] font-bold rounded-full ${
-                        active
-                          ? 'bg-white text-emerald-800'
-                          : 'bg-amber-100 text-amber-800 border border-amber-200'
-                      }`}
-                    >
-                      {item.badge}
+                <div className="relative">
+                  <Icon className={`w-5 h-5 mb-0.5 ${active ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+                  {tab.badge && (
+                    <span className="absolute -top-1 -right-2 px-1 py-0 text-[8px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                      {tab.badge}
                     </span>
                   )}
+                  {active && (
+                    <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${
+                      isAdmin ? 'bg-purple-700' : isNGO ? 'bg-blue-600' : isVolunteer ? 'bg-amber-600' : 'bg-emerald-600'
+                    }`} />
+                  )}
                 </div>
-                <span className="text-[10px] font-semibold leading-tight tracking-tight truncate max-w-[60px] block">
-                  {item.label}
+                <span className="text-[10px] font-semibold tracking-tight truncate max-w-[64px] block mt-0.5">
+                  {tab.label}
                 </span>
               </Link>
             );
@@ -818,17 +947,132 @@ export default function Navbar() {
       </nav>
 
       {/* ═══════════════════════════════════════════════════════════
-          MOBILE DRAWER: Slide-over navigation panel
+          INSTAGRAM / SPOTIFY BOTTOM SHEET (Slides UP from the BOTTOM)
       ══════════════════════════════════════════════════════════════ */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
+      {bottomSheetOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
+          {/* Dark Backdrop */}
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
-            onClick={closeMobile}
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-fade-in"
+            onClick={() => setBottomSheetOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col justify-between overflow-y-auto shadow-2xl z-10 pb-20">
-            <SidebarContent />
-          </aside>
+
+          {/* Bottom Sheet Modal Container */}
+          <div className="relative bg-white rounded-t-3xl shadow-2xl max-h-[85vh] overflow-y-auto z-10 p-4 sm:p-5 space-y-4 animate-slide-up pb-8 safe-area-bottom">
+            {/* Top Drag Indicator Handle */}
+            <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto" />
+
+            {/* Header */}
+            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-xs ${
+                  isAdmin ? 'bg-purple-700' : isNGO ? 'bg-blue-600' : isVolunteer ? 'bg-amber-600' : 'bg-emerald-600'
+                }`}>
+                  <HeartHandshake className="w-4.5 h-4.5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-sm text-gray-900 tracking-tight">
+                    {roleTitle}
+                  </h3>
+                  <p className="text-[11px] text-gray-400 font-medium">All Navigation Modules</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setBottomSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition cursor-pointer"
+                title="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* User Profile Card */}
+            {user && (
+              <Link
+                to={profileLink}
+                onClick={() => setBottomSheetOpen(false)}
+                className="p-3 bg-slate-50 hover:bg-slate-100/90 border border-slate-200/80 rounded-2xl flex items-center gap-3 transition"
+              >
+                <div className={`w-10 h-10 rounded-xl overflow-hidden ${
+                  isAdmin ? 'bg-purple-100 text-purple-800 border-purple-300' : isNGO ? 'bg-blue-100 text-blue-800 border-blue-300' : isVolunteer ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                } font-black text-sm flex items-center justify-center border shrink-0`}>
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.username} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="uppercase">{user.username.slice(0, 2)}</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-gray-900 truncate">
+                    {user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user.username}
+                  </p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.2 rounded-full ${
+                      isAdmin ? 'bg-purple-100 text-purple-800' : isNGO ? 'bg-blue-100 text-blue-800' : isVolunteer ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                    }`}>
+                      {user.role}
+                    </span>
+                    <span className="text-[10px] text-gray-400 font-medium">• View Profile</span>
+                  </div>
+                </div>
+              </Link>
+            )}
+
+            {/* All Modules Grid in Bottom Sheet */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[48vh] overflow-y-auto pr-1">
+              {bottomNavItems.map((item, idx) => {
+                if (item.isLogout) return null;
+                const active = isActive(item.path);
+                const Icon = item.icon;
+
+                return (
+                  <Link
+                    key={item.path || idx}
+                    to={item.path}
+                    onClick={() => setBottomSheetOpen(false)}
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+                      active
+                        ? (isAdmin
+                            ? 'bg-purple-700 text-white font-bold shadow-xs'
+                            : isNGO
+                            ? 'bg-blue-600 text-white font-bold shadow-xs'
+                            : isVolunteer
+                            ? 'bg-amber-600 text-white font-bold shadow-xs'
+                            : 'bg-emerald-600 text-white font-bold shadow-xs')
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-100'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${
+                        active ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+                      }`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Bottom Actions: Logout Button */}
+            <div className="pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setBottomSheetOpen(false);
+                  handleLogout();
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition border border-rose-200 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 text-rose-600" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>
