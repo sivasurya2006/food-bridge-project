@@ -344,6 +344,43 @@ class RejectRequestView(APIView):
         })
 
 
+class CancelRequestView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            req = DonationRequest.objects.get(pk=pk)
+        except DonationRequest.DoesNotExist:
+            return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if req.receiver != request.user and request.user.role != 'ADMIN':
+            return Response({'error': 'Only the requesting organisation can cancel this request.'}, status=status.HTTP_403_FORBIDDEN)
+
+        if req.status != 'PENDING':
+            return Response({'error': f'Cannot cancel a request with status {req.status}. Only pending requests can be cancelled.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            req.status = 'CANCELLED'
+            req.save()
+
+            donation = FoodDonation.objects.select_for_update().get(pk=req.donation.id)
+            donation.reserved_quantity = max(0, donation.reserved_quantity - req.requested_quantity)
+            donation.save()
+            donation.update_status()
+
+            Notification.objects.create(
+                user=donation.donor,
+                title='Food Request Cancelled by NGO',
+                message=f"{request.user.username} cancelled their request for '{donation.title}'. Held servings restored.",
+                notification_type='info'
+            )
+
+        return Response({
+            'message': 'Request cancelled successfully. Held food servings have been released.',
+            'request': DonationRequestSerializer(req, context={'request': request}).data
+        })
+
+
 class AnalyticsSummaryView(APIView):
     permission_classes = [permissions.AllowAny]
 

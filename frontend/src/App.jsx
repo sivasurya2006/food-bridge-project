@@ -186,12 +186,36 @@ export default function App() {
                 }
               />
 
-              {/* Protected NGO Routes */}
+              {/* Protected NGO Routes: EXACT 12 MODULES */}
+              <Route
+                path="/ngo"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="dashboard" />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/ngo/dashboard"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
-                    <NgoDashboard />
+                    <NgoDashboard defaultTab="dashboard" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/find"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="find" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/request"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="request" />
                   </ProtectedRoute>
                 }
               />
@@ -199,7 +223,63 @@ export default function App() {
                 path="/ngo/requests"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
-                    <NgoRequests />
+                    <NgoDashboard defaultTab="requests" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/deliveries"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="deliveries" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/receipts"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="receipts" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/history"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="history" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/distribution"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="distribution" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/analytics"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="analytics" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/notifications"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="notifications" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ngo/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="profile" />
                   </ProtectedRoute>
                 }
               />

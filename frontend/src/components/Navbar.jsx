@@ -48,6 +48,13 @@ export default function Navbar() {
       const tabName = path.replace('/donor/', '');
       return location.pathname === path || (location.pathname.startsWith('/donor') && location.search.includes(`tab=${tabName}`));
     }
+    if (path === '/ngo/dashboard') {
+      return (location.pathname === '/ngo/dashboard' || location.pathname === '/ngo') && (!location.search || location.search.includes('tab=dashboard'));
+    }
+    if (path.startsWith('/ngo/')) {
+      const tabName = path.replace('/ngo/', '');
+      return location.pathname === path || (location.pathname.startsWith('/ngo') && location.search.includes(`tab=${tabName}`));
+    }
     return location.pathname === path;
   };
 
@@ -60,9 +67,13 @@ export default function Navbar() {
       isActive(path)
         ? (isAdmin
             ? 'bg-purple-700 text-white shadow-sm shadow-purple-700/30 font-bold'
+            : isNGO
+            ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30 font-bold'
             : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 font-bold')
         : (isAdmin
             ? 'text-gray-600 hover:text-purple-800 hover:bg-purple-50/70'
+            : isNGO
+            ? 'text-gray-600 hover:text-blue-800 hover:bg-blue-50/70'
             : 'text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/70')
     }
   `;
@@ -99,7 +110,7 @@ export default function Navbar() {
         {/* User Role Card */}
         {user && (
           <Link
-            to={isDonor ? '/donor/profile' : isAdmin ? '/admin/settings' : '/profile'}
+            to={isDonor ? '/donor/profile' : isAdmin ? '/admin/settings' : isNGO ? '/ngo/profile' : '/profile'}
             onClick={closeMobile}
             className={`p-3 bg-slate-50 hover:bg-slate-100/90 border border-slate-200/80 ${isAdmin ? 'hover:border-purple-300' : 'hover:border-emerald-300'} rounded-2xl flex items-center gap-3 transition group`}
             title="Click to view & edit your profile"
@@ -284,6 +295,92 @@ export default function Navbar() {
                 </button>
               </nav>
             </div>
+          ) : isNGO ? (
+            /* Dedicated NGO Navigation: EXACT 12 MODULES */
+            <div>
+              <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-blue-700 uppercase">
+                NGO Control Center
+              </div>
+              <nav className="space-y-1">
+                {/* 1. Dashboard / Overview */}
+                <Link to="/ngo/dashboard" onClick={closeMobile} className={navItemClass('/ngo/dashboard')}>
+                  <LayoutDashboard className="w-4 h-4 shrink-0" />
+                  <span>1. Dashboard / Overview</span>
+                </Link>
+
+                {/* 2. Find Food Donations */}
+                <Link to="/ngo/find" onClick={closeMobile} className={navItemClass('/ngo/find')}>
+                  <Utensils className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span className="flex-1">2. Find Food Donations</span>
+                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">Core</span>
+                </Link>
+
+                {/* 3. Request Food */}
+                <Link to="/ngo/request" onClick={closeMobile} className={navItemClass('/ngo/request')}>
+                  <PlusCircle className="w-4 h-4 shrink-0 text-blue-600" />
+                  <span>3. Request Food</span>
+                </Link>
+
+                {/* 4. My Requests */}
+                <Link to="/ngo/requests" onClick={closeMobile} className={navItemClass('/ngo/requests')}>
+                  <Inbox className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>4. My Requests</span>
+                </Link>
+
+                {/* 5. Track Deliveries */}
+                <Link to="/ngo/deliveries" onClick={closeMobile} className={navItemClass('/ngo/deliveries')}>
+                  <Truck className="w-4 h-4 shrink-0 text-indigo-600" />
+                  <span>5. Track Deliveries</span>
+                </Link>
+
+                {/* 6. Confirm Food Receipt */}
+                <Link to="/ngo/receipts" onClick={closeMobile} className={navItemClass('/ngo/receipts')}>
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span className="flex-1">6. Confirm Food Receipt</span>
+                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">Core</span>
+                </Link>
+
+                {/* 7. Donation History */}
+                <Link to="/ngo/history" onClick={closeMobile} className={navItemClass('/ngo/history')}>
+                  <Clock className="w-4 h-4 shrink-0 text-slate-600" />
+                  <span>7. Donation History</span>
+                </Link>
+
+                {/* 8. Beneficiary Distribution */}
+                <Link to="/ngo/distribution" onClick={closeMobile} className={navItemClass('/ngo/distribution')}>
+                  <Users className="w-4 h-4 shrink-0 text-teal-600" />
+                  <span>8. Beneficiary Distribution</span>
+                </Link>
+
+                {/* 9. Impact & Analytics */}
+                <Link to="/ngo/analytics" onClick={closeMobile} className={navItemClass('/ngo/analytics')}>
+                  <BarChart3 className="w-4 h-4 shrink-0 text-purple-600" />
+                  <span>9. Impact &amp; Analytics</span>
+                </Link>
+
+                {/* 10. Notifications */}
+                <Link to="/ngo/notifications" onClick={closeMobile} className={navItemClass('/ngo/notifications')}>
+                  <Bell className="w-4 h-4 shrink-0 text-amber-500" />
+                  <span>10. Notifications</span>
+                </Link>
+
+                {/* 11. NGO Profile */}
+                <Link to="/ngo/profile" onClick={closeMobile} className={navItemClass('/ngo/profile')}>
+                  <Building2 className="w-4 h-4 shrink-0 text-blue-700" />
+                  <span>11. NGO Profile</span>
+                </Link>
+
+                {/* 12. Logout */}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-rose-700 hover:bg-rose-50 transition cursor-pointer text-left"
+                >
+                  <LogOut className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span>12. Logout</span>
+                </button>
+              </nav>
+            </div>
           ) : (
             /* Standard Navigation for Public / Non-Admin Users */
             <>
@@ -319,23 +416,6 @@ export default function Navbar() {
                     {user.role} Workspace
                   </div>
                   <nav className="space-y-1">
-
-                    {isNGO && (
-                      <>
-                        <Link to="/ngo/dashboard" onClick={closeMobile} className={navItemClass('/ngo/dashboard')}>
-                          <Building2 className="w-4 h-4 shrink-0" />
-                          <span>NGO Dashboard</span>
-                        </Link>
-                        <Link to="/ngo/requests" onClick={closeMobile} className={navItemClass('/ngo/requests')}>
-                          <Inbox className="w-4 h-4 shrink-0" />
-                          <span>My Requests</span>
-                        </Link>
-                        <Link to="/profile" onClick={closeMobile} className={navItemClass('/profile')}>
-                          <User className="w-4 h-4 shrink-0" />
-                          <span>My Profile</span>
-                        </Link>
-                      </>
-                    )}
 
                     {isVolunteer && (
                       <>

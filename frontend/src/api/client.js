@@ -50,6 +50,7 @@ export const api = {
   getDonorIncomingRequests: () => apiClient.get('/donor/requests/'),
   approveRequest: (requestId) => apiClient.post(`/requests/${requestId}/approve/`),
   rejectRequest: (requestId) => apiClient.post(`/requests/${requestId}/reject/`),
+  cancelRequest: (requestId) => apiClient.post(`/requests/${requestId}/cancel/`),
 
   // Pickups & Delivery
   getVolunteerTasks: () => apiClient.get('/volunteer/tasks/'),
