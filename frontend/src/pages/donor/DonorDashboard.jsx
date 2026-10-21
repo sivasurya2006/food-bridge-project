@@ -297,13 +297,13 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
     const hasPhoto = Boolean(selectedFile || previewUrl);
 
     return (
-      <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 shadow-xs space-y-8">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 shadow-xs space-y-6 sm:space-y-8">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
             <PlusCircle className="w-4 h-4" />
             <span>Core Feature</span>
           </div>
-          <h2 className="text-2xl font-black text-gray-900 tracking-tight">Create Food Donation</h2>
+          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Create Food Donation</h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
             {hasPhoto
               ? 'Food photo verified. Fill in the donation details below to publish your surplus food listing.'
@@ -312,7 +312,7 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
         </div>
 
         {formError && (
-          <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl flex items-center gap-3 text-xs">
+          <div className="p-3.5 sm:p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl flex items-center gap-3 text-xs">
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span>{formError}</span>
           </div>
@@ -345,13 +345,13 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
             /* Unuploaded State: Large Inviting Card */
             <div
               onClick={() => fileRef.current?.click()}
-              className="group cursor-pointer p-8 sm:p-10 border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-3xl bg-emerald-50/40 hover:bg-emerald-50/80 transition-all text-center space-y-4"
+              className="group cursor-pointer p-5 sm:p-10 border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-2xl sm:rounded-3xl bg-emerald-50/40 hover:bg-emerald-50/80 transition-all text-center space-y-3 sm:space-y-4"
             >
-              <div className="w-16 h-16 rounded-2xl bg-white border border-emerald-200 text-emerald-600 mx-auto flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                <Camera className="w-8 h-8" />
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-emerald-200 text-emerald-600 mx-auto flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                <Camera className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-extrabold text-base text-gray-900 group-hover:text-emerald-800 transition-colors">
+                <h3 className="font-extrabold text-sm sm:text-base text-gray-900 group-hover:text-emerald-800 transition-colors">
                   Click to Upload or Snap Food Photo
                 </h3>
                 <p className="text-xs text-gray-500 max-w-md mx-auto">
@@ -638,18 +638,18 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-4 flex items-center justify-end gap-3 border-t border-gray-100">
+            <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-gray-100">
               <button
                 type="button"
                 onClick={() => switchTab('donations')}
-                className="px-5 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl transition cursor-pointer"
+                className="w-full sm:w-auto justify-center px-5 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white text-xs font-bold rounded-xl transition shadow-sm shadow-emerald-600/30 flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto justify-center px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white text-xs font-bold rounded-xl transition shadow-sm shadow-emerald-600/30 flex items-center gap-2 cursor-pointer"
               >
                 {submitting ? (
                   <>
@@ -750,13 +750,13 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
     };
 
     return (
-      <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 shadow-xs space-y-8">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 shadow-xs space-y-6 sm:space-y-8">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
             <User className="w-4 h-4" />
             <span>Donor Account</span>
           </div>
-          <h2 className="text-2xl font-black text-gray-900 tracking-tight">My Profile &amp; Settings</h2>
+          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">My Profile &amp; Settings</h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
             Manage your organization information, dispatch address, and credentials.
           </p>
@@ -941,7 +941,7 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition shadow-sm shadow-emerald-600/25 flex items-center gap-2"
+              className="w-full sm:w-auto justify-center px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition shadow-sm shadow-emerald-600/25 flex items-center gap-2 cursor-pointer"
             >
               {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
@@ -1006,10 +1006,10 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-left">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8 text-left">
       {/* Toast Alert Message */}
       {actionMessage && (
-        <div className={`p-4 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between shadow-xs transition-all ${
+        <div className={`p-3.5 sm:p-4 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between shadow-xs transition-all ${
           actionMessage.type === 'success'
             ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
             : actionMessage.type === 'error'
@@ -1039,37 +1039,37 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 1. TAB: DASHBOARD / OVERVIEW                                              */}
       {/* ========================================================================= */}
       {activeTab === 'dashboard' && (
-        <div className="space-y-8">
+        <div className="space-y-5 sm:space-y-8">
           {/* Welcome Hero - Sample Design */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-md shadow-emerald-900/10">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[11px] font-bold tracking-wide uppercase">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-white shadow-md shadow-emerald-900/10">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+              <div className="space-y-1.5 sm:space-y-2 max-w-xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[10px] sm:text-[11px] font-bold tracking-wide uppercase">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span>Surplus Food Rescue Active</span>
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
                   {getGreeting()}, {donorDisplayName}!
                 </h1>
-                <p className="text-emerald-100 text-sm sm:text-base font-medium">
+                <p className="text-emerald-100 text-xs sm:text-base font-medium">
                   Let's make surplus food useful.
                 </p>
               </div>
 
               {/* Quick Actions */}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <button
                   onClick={() => switchTab('create')}
-                  className="px-5 py-3 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold text-xs sm:text-sm rounded-2xl shadow-sm transition flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 sm:py-3 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold text-xs sm:text-sm rounded-xl sm:rounded-2xl shadow-sm transition flex items-center gap-2 active:scale-95"
                 >
-                  <PlusCircle className="w-4 h-4 text-emerald-600" />
+                  <PlusCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>+ Create Food Donation</span>
                 </button>
                 <button
                   onClick={() => switchTab('requests')}
-                  className="px-5 py-3 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs sm:text-sm rounded-2xl transition flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 sm:py-3 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs sm:text-sm rounded-xl sm:rounded-2xl transition flex items-center gap-2 active:scale-95"
                 >
-                  <Inbox className="w-4 h-4 text-amber-300" />
+                  <Inbox className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>View NGO Requests</span>
                   {pendingRequests.length > 0 && (
                     <span className="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black text-[10px]">
@@ -1084,66 +1084,66 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
             <div className="absolute right-40 -top-12 w-48 h-48 bg-teal-300/15 rounded-full blur-2xl pointer-events-none" />
           </div>
 
-          {/* 4 Top Stat Cards - Sample Design (Total Donations, Pending Requests, Completed, Active Pickups) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Donations</p>
-                <h3 className="text-3xl font-black text-gray-900 mt-1">{myDonations.length}</h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">Surplus listings created</p>
+          {/* 4 Top Stat Cards - Compact 2x2 Grid on Mobile for Instant Glance */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
+              <div className="min-w-0 pr-2">
+                <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Total Donations</p>
+                <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mt-0.5 sm:mt-1">{myDonations.length}</h3>
+                <p className="text-[10px] sm:text-[11px] text-gray-500 mt-0.5 truncate hidden xs:block">Surplus listings created</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Utensils className="w-6 h-6" />
-              </div>
-            </div>
-
-            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Pending Requests</p>
-                <h3 className="text-3xl font-black text-amber-600 mt-1">{pendingRequests.length}</h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">Awaiting donor approval</p>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <Inbox className="w-6 h-6" />
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <Utensils className="w-4 h-4 sm:w-6 sm:h-6" />
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Completed</p>
-                <h3 className="text-3xl font-black text-blue-600 mt-1">{completedDonations.length}</h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">Successfully handed over</p>
+            <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
+              <div className="min-w-0 pr-2">
+                <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Pending Requests</p>
+                <h3 className="text-2xl sm:text-3xl font-black text-amber-600 mt-0.5 sm:mt-1">{pendingRequests.length}</h3>
+                <p className="text-[10px] sm:text-[11px] text-gray-500 mt-0.5 truncate hidden xs:block">Awaiting approval</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6" />
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <Inbox className="w-4 h-4 sm:w-6 sm:h-6" />
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Active Pickups</p>
-                <h3 className="text-3xl font-black text-purple-600 mt-1">{activePickups.length}</h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">En route with OTP handover</p>
+            <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
+              <div className="min-w-0 pr-2">
+                <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Completed</p>
+                <h3 className="text-2xl sm:text-3xl font-black text-blue-600 mt-0.5 sm:mt-1">{completedDonations.length}</h3>
+                <p className="text-[10px] sm:text-[11px] text-gray-500 mt-0.5 truncate hidden xs:block">Handed over</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <Truck className="w-6 h-6" />
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-4 h-4 sm:w-6 sm:h-6" />
+              </div>
+            </div>
+
+            <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-xs flex items-center justify-between">
+              <div className="min-w-0 pr-2">
+                <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Active Pickups</p>
+                <h3 className="text-2xl sm:text-3xl font-black text-purple-600 mt-0.5 sm:mt-1">{activePickups.length}</h3>
+                <p className="text-[10px] sm:text-[11px] text-gray-500 mt-0.5 truncate hidden xs:block">OTP handover</p>
+              </div>
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <Truck className="w-4 h-4 sm:w-6 sm:h-6" />
               </div>
             </div>
           </div>
 
           {/* Pending NGO Requests - Action Required Section */}
           {pendingRequests.length > 0 && (
-            <div className="bg-amber-50/80 border-2 border-amber-300 rounded-3xl p-6 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between">
+            <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 sm:space-y-4 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                 <div className="flex items-center gap-2">
-                  <Inbox className="w-5 h-5 text-amber-600" />
-                  <h2 className="text-base font-bold text-amber-950">
+                  <Inbox className="w-5 h-5 text-amber-600 shrink-0" />
+                  <h2 className="text-sm sm:text-base font-bold text-amber-950">
                     Action Required: Pending NGO Food Requests ({pendingRequests.length})
                   </h2>
                 </div>
                 <button
                   onClick={() => switchTab('requests')}
-                  className="text-xs font-bold text-amber-800 hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-amber-800 hover:underline flex items-center gap-1 self-start sm:self-auto"
                 >
                   <span>Manage All Requests</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1153,9 +1153,9 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                 NGOs have requested portions of your surplus food listings. Approve to reserve the food and generate a Volunteer Pickup OTP code.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-1">
                 {pendingRequests.slice(0, 3).map((req) => (
-                  <div key={req.id} className="bg-white p-5 rounded-2xl border border-amber-200 shadow-2xs flex flex-col justify-between space-y-3">
+                  <div key={req.id} className="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-amber-200 shadow-2xs flex flex-col justify-between space-y-3">
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-[10px] uppercase font-bold text-gray-400">Request #{req.id}</span>
@@ -1176,14 +1176,14 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                       <button
                         onClick={() => handleRejectRequest(req.id)}
                         disabled={actionLoading === `reject-${req.id}`}
-                        className="w-1/3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition"
+                        className="w-1/3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition cursor-pointer"
                       >
                         Decline
                       </button>
                       <button
                         onClick={() => handleApproveRequest(req.id)}
                         disabled={actionLoading === `approve-${req.id}`}
-                        className="w-2/3 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20"
+                        className="w-2/3 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{actionLoading === `approve-${req.id}` ? 'Approving...' : 'Approve & OTP'}</span>
@@ -1197,15 +1197,15 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
 
           {/* Active Pickups & Handover OTP Section */}
           {activePickups.length > 0 && (
-            <div className="bg-emerald-50/70 border border-emerald-200 rounded-3xl p-6 space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 sm:space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                 <div className="flex items-center gap-2">
-                  <KeyRound className="w-5 h-5 text-emerald-600" />
-                  <h2 className="text-base font-bold text-emerald-950">Active Pickups — Share OTP with Courier</h2>
+                  <KeyRound className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <h2 className="text-sm sm:text-base font-bold text-emerald-950">Active Pickups — Share OTP with Courier</h2>
                 </div>
                 <button
                   onClick={() => switchTab('pickups')}
-                  className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1 self-start sm:self-auto"
                 >
                   <span>Track Deliveries</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1215,9 +1215,9 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                 Give this 6-digit code to the arriving volunteer courier. They enter it upon collection to confirm handover.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-1">
                 {activePickups.slice(0, 3).map((pickup) => (
-                  <div key={pickup.id} className="bg-white p-5 rounded-2xl border border-emerald-200 shadow-2xs space-y-3">
+                  <div key={pickup.id} className="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-emerald-200 shadow-2xs space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] uppercase font-bold text-gray-400">Pickup #{pickup.id}</span>
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1238,10 +1238,10 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                     </div>
 
                     {pickup.display_otp && (
-                      <div className="p-3 bg-emerald-50 rounded-xl text-center border border-emerald-200 flex items-center justify-between px-4">
+                      <div className="p-2.5 sm:p-3 bg-emerald-50 rounded-xl text-center border border-emerald-200 flex items-center justify-between px-3 sm:px-4">
                         <div>
-                          <span className="text-[9px] uppercase font-bold text-emerald-700 block">Pickup OTP</span>
-                          <span className="text-xl font-mono font-black text-emerald-950 tracking-widest">
+                          <span className="text-[9px] uppercase font-bold text-emerald-700 block text-left">Pickup OTP</span>
+                          <span className="text-lg sm:text-xl font-mono font-black text-emerald-950 tracking-wider sm:tracking-widest">
                             {pickup.display_otp}
                           </span>
                         </div>
@@ -1261,11 +1261,11 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
             </div>
           )}
 
-          {/* Recent Listings Summary Table */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 space-y-4 shadow-xs">
+          {/* Recent Listings Summary Section */}
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-6 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Recent Food Listings</h3>
+                <h3 className="text-base sm:text-lg font-bold text-gray-900">Recent Food Listings</h3>
                 <p className="text-xs text-gray-400">Available portion stock and statuses</p>
               </div>
               <button
@@ -1291,85 +1291,162 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="text-[11px] font-bold text-gray-400 uppercase border-b border-gray-100">
-                    <tr>
-                      <th className="pb-3">Food Listing</th>
-                      <th className="pb-3">Available / Total</th>
-                      <th className="pb-3">Reservation Status</th>
-                      <th className="pb-3">Deadline</th>
-                      <th className="pb-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {myDonations.slice(0, 5).map((d) => {
-                      const isPartial = d.status === 'AVAILABLE' && d.reserved_quantity > 0 && d.available_quantity > 0;
-                      const isFull = d.status === 'AVAILABLE' && d.available_quantity === 0 && d.reserved_quantity > 0;
-                      return (
-                        <tr key={d.id} className="hover:bg-gray-50/50 transition">
-                          <td className="py-3.5 pr-4">
-                            <div className="font-bold text-gray-900">{d.title}</div>
-                            <div className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                              <span>{d.category}</span>
+              <>
+                {/* Desktop Table View (>= 640px) */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="text-[11px] font-bold text-gray-400 uppercase border-b border-gray-100">
+                      <tr>
+                        <th className="pb-3">Food Listing</th>
+                        <th className="pb-3">Available / Total</th>
+                        <th className="pb-3">Reservation Status</th>
+                        <th className="pb-3">Deadline</th>
+                        <th className="pb-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {myDonations.slice(0, 5).map((d) => {
+                        const isPartial = d.status === 'AVAILABLE' && d.reserved_quantity > 0 && d.available_quantity > 0;
+                        const isFull = d.status === 'AVAILABLE' && d.available_quantity === 0 && d.reserved_quantity > 0;
+                        return (
+                          <tr key={d.id} className="hover:bg-gray-50/50 transition">
+                            <td className="py-3.5 pr-4">
+                              <div className="font-bold text-gray-900">{d.title}</div>
+                              <div className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                <span>{d.category}</span>
+                                {d.food_type && (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    {d.food_type}
+                                  </span>
+                                )}
+                                <span>• ~{d.estimated_servings} servings</span>
+                              </div>
+                            </td>
+                            <td className="py-3.5">
+                              <div className="font-bold text-emerald-700">
+                                {d.available_quantity} <span className="text-gray-400 font-normal">/ {d.quantity} {d.unit}</span>
+                              </div>
+                              <div className="text-[10px] text-amber-700 font-medium">
+                                {d.reserved_quantity} reserved by NGOs
+                              </div>
+                            </td>
+                            <td className="py-3.5">
+                              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                                isPartial
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : isFull
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : d.status === 'AVAILABLE'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : d.status === 'COMPLETED'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : 'bg-gray-100 text-gray-700'
+                              }`}>
+                                {isPartial ? 'Partially Reserved' : isFull ? 'Fully Reserved' : d.status}
+                              </span>
+                            </td>
+                            <td className="py-3.5 text-gray-500">
+                              {new Date(d.pickup_deadline).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                            </td>
+                            <td className="py-3.5 text-right space-x-2">
+                              <Link
+                                to={`/donations/${d.id}`}
+                                className="p-1.5 rounded-lg text-gray-500 hover:text-emerald-600 hover:bg-gray-100 inline-block"
+                                title="View Details"
+                              >
+                                <Eye className="w-4 h-4" />
+                              </Link>
+                              {d.status === 'AVAILABLE' && (
+                                <button
+                                  onClick={() => handleCancelDonation(d.id)}
+                                  className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                  title="Cancel Listing"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Cards View (< 640px) */}
+                <div className="sm:hidden space-y-3">
+                  {myDonations.slice(0, 5).map((d) => {
+                    const isPartial = d.status === 'AVAILABLE' && d.reserved_quantity > 0 && d.available_quantity > 0;
+                    const isFull = d.status === 'AVAILABLE' && d.available_quantity === 0 && d.reserved_quantity > 0;
+                    return (
+                      <div key={d.id} className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-sm text-gray-900 truncate">{d.title}</h4>
+                            <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                              <span className="text-[10px] text-gray-500">{d.category}</span>
                               {d.food_type && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   {d.food_type}
                                 </span>
                               )}
-                              <span>• ~{d.estimated_servings} servings</span>
+                              <span className="text-[10px] text-gray-400">• ~{d.estimated_servings} servings</span>
                             </div>
-                          </td>
-                          <td className="py-3.5">
-                            <div className="font-bold text-emerald-700">
-                              {d.available_quantity} <span className="text-gray-400 font-normal">/ {d.quantity} {d.unit}</span>
-                            </div>
-                            <div className="text-[10px] text-amber-700 font-medium">
-                              {d.reserved_quantity} reserved by NGOs
-                            </div>
-                          </td>
-                          <td className="py-3.5">
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                              isPartial
-                                ? 'bg-amber-100 text-amber-800'
-                                : isFull
-                                ? 'bg-purple-100 text-purple-800'
-                                : d.status === 'AVAILABLE'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : d.status === 'COMPLETED'
-                                ? 'bg-blue-100 text-blue-800'
-                                : 'bg-gray-100 text-gray-700'
-                            }`}>
-                              {isPartial ? 'Partially Reserved' : isFull ? 'Fully Reserved' : d.status}
-                            </span>
-                          </td>
-                          <td className="py-3.5 text-gray-500">
-                            {new Date(d.pickup_deadline).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                          </td>
-                          <td className="py-3.5 text-right space-x-2">
-                            <Link
-                              to={`/donations/${d.id}`}
-                              className="p-1.5 rounded-lg text-gray-500 hover:text-emerald-600 hover:bg-gray-100 inline-block"
-                              title="View Details"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </Link>
-                            {d.status === 'AVAILABLE' && (
-                              <button
-                                onClick={() => handleCancelDonation(d.id)}
-                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                                title="Cancel Listing"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                            isPartial
+                              ? 'bg-amber-100 text-amber-800'
+                              : isFull
+                              ? 'bg-purple-100 text-purple-800'
+                              : d.status === 'AVAILABLE'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : d.status === 'COMPLETED'
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-gray-100 text-gray-700'
+                          }`}>
+                            {isPartial ? 'Partially Reserved' : isFull ? 'Fully Reserved' : d.status}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/60">
+                          <div>
+                            <span className="text-[10px] uppercase font-bold text-gray-400 block">Stock</span>
+                            <span className="font-bold text-emerald-700">{d.available_quantity} / {d.quantity} {d.unit}</span>
+                            {d.reserved_quantity > 0 && (
+                              <span className="text-[10px] text-amber-700 font-medium ml-1">({d.reserved_quantity} rsvd)</span>
                             )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[10px] uppercase font-bold text-gray-400 block">Pickup Deadline</span>
+                            <span className="text-[11px] text-gray-600 font-medium">
+                              {new Date(d.pickup_deadline).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-200/60">
+                          <Link
+                            to={`/donations/${d.id}`}
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-200 text-gray-700 hover:text-emerald-700 flex items-center gap-1 transition"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View Details</span>
+                          </Link>
+                          {d.status === 'AVAILABLE' && (
+                            <button
+                              onClick={() => handleCancelDonation(d.id)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 flex items-center gap-1 transition"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Cancel</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -1384,21 +1461,21 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 3. TAB: MY DONATIONS                                                      */}
       {/* ========================================================================= */}
       {activeTab === 'donations' && (
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
                 <Utensils className="w-4 h-4" />
                 <span>Inventory Management</span>
               </div>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight">My Food Donations</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">My Food Donations</h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Track available portions, reserved quantities, and active listing statuses.
               </p>
             </div>
             <button
               onClick={() => switchTab('create')}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/25 self-start sm:self-auto"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/25 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>+ Create Food Donation</span>
@@ -1406,8 +1483,8 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
           </div>
 
           {/* Filters & Search */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none w-full md:w-auto">
               {[
                 { id: 'ALL', label: `All (${myDonations.length})` },
                 { id: 'AVAILABLE', label: 'Available' },
@@ -1419,7 +1496,7 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                 <button
                   key={btn.id}
                   onClick={() => setDonationFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                     donationFilter === btn.id
                       ? 'bg-emerald-600 text-white shadow-2xs'
                       : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
@@ -1451,120 +1528,209 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
               <p className="text-xs text-gray-500">No food listings found for the selected filter.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="text-[11px] font-bold text-gray-400 uppercase border-b border-gray-100">
-                  <tr>
-                    <th className="pb-3">Food &amp; Category</th>
-                    <th className="pb-3">Portion Stock Breakdown</th>
-                    <th className="pb-3">Pickup Deadline</th>
-                    <th className="pb-3">Listing Status</th>
-                    <th className="pb-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredDonations.map((d) => {
-                    const isPartial = d.status === 'AVAILABLE' && d.reserved_quantity > 0 && d.available_quantity > 0;
-                    const isFull = d.status === 'AVAILABLE' && d.available_quantity === 0 && d.reserved_quantity > 0;
-                    const pctReserved = d.quantity > 0 ? Math.min(100, Math.round((d.reserved_quantity / d.quantity) * 100)) : 0;
+            <>
+              {/* Desktop Table View (>= 640px) */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="text-[11px] font-bold text-gray-400 uppercase border-b border-gray-100">
+                    <tr>
+                      <th className="pb-3">Food &amp; Category</th>
+                      <th className="pb-3">Portion Stock Breakdown</th>
+                      <th className="pb-3">Pickup Deadline</th>
+                      <th className="pb-3">Listing Status</th>
+                      <th className="pb-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {filteredDonations.map((d) => {
+                      const isPartial = d.status === 'AVAILABLE' && d.reserved_quantity > 0 && d.available_quantity > 0;
+                      const isFull = d.status === 'AVAILABLE' && d.available_quantity === 0 && d.reserved_quantity > 0;
+                      const pctReserved = d.quantity > 0 ? Math.min(100, Math.round((d.reserved_quantity / d.quantity) * 100)) : 0;
 
-                    return (
-                      <tr key={d.id} className="hover:bg-gray-50/50 transition">
-                        <td className="py-4 pr-4">
-                          <div className="flex items-center gap-3">
-                            {d.image ? (
-                              <img src={d.image} alt={d.title} className="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-100" />
-                            ) : (
-                              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
-                                <Utensils className="w-5 h-5" />
-                              </div>
-                            )}
-                            <div>
-                              <div className="font-bold text-sm text-gray-900">{d.title}</div>
-                              <div className="text-[11px] text-gray-400 flex items-center gap-1.5 flex-wrap mt-0.5">
-                                <span>{d.category}</span>
-                                {d.food_type && (
-                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    {d.food_type}
-                                  </span>
-                                )}
-                                <span>• ~{d.estimated_servings} servings</span>
-                              </div>
-                              {d.storage_instructions && (
-                                <div className="text-[10px] text-gray-400 italic mt-0.5 line-clamp-1">{d.storage_instructions}</div>
+                      return (
+                        <tr key={d.id} className="hover:bg-gray-50/50 transition">
+                          <td className="py-4 pr-4">
+                            <div className="flex items-center gap-3">
+                              {d.image ? (
+                                <img src={d.image} alt={d.title} className="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-100" />
+                              ) : (
+                                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+                                  <Utensils className="w-5 h-5" />
+                                </div>
                               )}
+                              <div>
+                                <div className="font-bold text-sm text-gray-900">{d.title}</div>
+                                <div className="text-[11px] text-gray-400 flex items-center gap-1.5 flex-wrap mt-0.5">
+                                  <span>{d.category}</span>
+                                  {d.food_type && (
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                      {d.food_type}
+                                    </span>
+                                  )}
+                                  <span>• ~{d.estimated_servings} servings</span>
+                                </div>
+                                {d.storage_instructions && (
+                                  <div className="text-[10px] text-gray-400 italic mt-0.5 line-clamp-1">{d.storage_instructions}</div>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        {/* Portion Stock with Visual Bar */}
-                        <td className="py-4 min-w-[180px]">
-                          <div className="flex items-center justify-between text-xs mb-1">
-                            <span className="font-bold text-emerald-700">{d.available_quantity} {d.unit} Available</span>
-                            <span className="text-[11px] text-gray-400 font-medium">{d.reserved_quantity} Reserved</span>
-                          </div>
-                          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
-                            <div
-                              style={{ width: `${pctReserved}%` }}
-                              className="bg-amber-400 h-full transition-all"
-                              title={`${pctReserved}% Reserved`}
-                            />
-                            <div
-                              style={{ width: `${100 - pctReserved}%` }}
-                              className="bg-emerald-500 h-full transition-all"
-                              title={`${100 - pctReserved}% Available`}
-                            />
-                          </div>
-                          <div className="text-[10px] text-gray-400 mt-1">Total: {d.quantity} {d.unit}</div>
-                        </td>
+                          {/* Portion Stock with Visual Bar */}
+                          <td className="py-4 min-w-[180px]">
+                            <div className="flex items-center justify-between text-xs mb-1">
+                              <span className="font-bold text-emerald-700">{d.available_quantity} {d.unit} Available</span>
+                              <span className="text-[11px] text-gray-400 font-medium">{d.reserved_quantity} Reserved</span>
+                            </div>
+                            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                              <div
+                                style={{ width: `${pctReserved}%` }}
+                                className="bg-amber-400 h-full transition-all"
+                                title={`${pctReserved}% Reserved`}
+                              />
+                              <div
+                                style={{ width: `${100 - pctReserved}%` }}
+                                className="bg-emerald-500 h-full transition-all"
+                                title={`${100 - pctReserved}% Available`}
+                              />
+                            </div>
+                            <div className="text-[10px] text-gray-400 mt-1">Total: {d.quantity} {d.unit}</div>
+                          </td>
 
-                        <td className="py-4 text-gray-600">
-                          <div className="font-medium">
-                            {new Date(d.pickup_deadline).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                          </div>
-                          <div className="text-[10px] text-gray-400 mt-0.5">{d.pickup_location}</div>
-                        </td>
+                          <td className="py-4 text-gray-600">
+                            <div className="font-medium">
+                              {new Date(d.pickup_deadline).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                            <div className="text-[10px] text-gray-400 mt-0.5">{d.pickup_location}</div>
+                          </td>
 
-                        <td className="py-4">
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                            isPartial
-                              ? 'bg-amber-100 text-amber-800'
-                              : isFull
-                              ? 'bg-purple-100 text-purple-800'
-                              : d.status === 'AVAILABLE'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : d.status === 'COMPLETED'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-gray-100 text-gray-700'
-                          }`}>
-                            {isPartial ? 'Partially Reserved' : isFull ? 'Fully Reserved' : d.status}
-                          </span>
-                        </td>
+                          <td className="py-4">
+                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                              isPartial
+                                ? 'bg-amber-100 text-amber-800'
+                                : isFull
+                                ? 'bg-purple-100 text-purple-800'
+                                : d.status === 'AVAILABLE'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : d.status === 'COMPLETED'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-gray-100 text-gray-700'
+                            }`}>
+                              {isPartial ? 'Partially Reserved' : isFull ? 'Fully Reserved' : d.status}
+                            </span>
+                          </td>
 
-                        <td className="py-4 text-right space-x-2">
-                          <Link
-                            to={`/donations/${d.id}`}
-                            className="p-2 rounded-xl text-gray-500 hover:text-emerald-600 hover:bg-gray-100 inline-block transition"
-                            title="View Public Page"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Link>
-                          {d.status === 'AVAILABLE' && (
-                            <button
-                              onClick={() => handleCancelDonation(d.id)}
-                              className="p-2 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                              title="Cancel Listing"
+                          <td className="py-4 text-right space-x-2">
+                            <Link
+                              to={`/donations/${d.id}`}
+                              className="p-2 rounded-xl text-gray-500 hover:text-emerald-600 hover:bg-gray-100 inline-block transition"
+                              title="View Public Page"
                             >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                              <Eye className="w-4 h-4" />
+                            </Link>
+                            {d.status === 'AVAILABLE' && (
+                              <button
+                                onClick={() => handleCancelDonation(d.id)}
+                                className="p-2 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                title="Cancel Listing"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card View (< 640px) */}
+              <div className="sm:hidden space-y-3">
+                {filteredDonations.map((d) => {
+                  const isPartial = d.status === 'AVAILABLE' && d.reserved_quantity > 0 && d.available_quantity > 0;
+                  const isFull = d.status === 'AVAILABLE' && d.available_quantity === 0 && d.reserved_quantity > 0;
+                  const pctReserved = d.quantity > 0 ? Math.min(100, Math.round((d.reserved_quantity / d.quantity) * 100)) : 0;
+
+                  return (
+                    <div key={d.id} className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3">
+                      <div className="flex items-start gap-3">
+                        {d.image ? (
+                          <img src={d.image} alt={d.title} className="w-14 h-14 rounded-xl object-cover shrink-0 border border-gray-200" />
+                        ) : (
+                          <div className="w-14 h-14 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+                            <Utensils className="w-6 h-6" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <h4 className="font-bold text-sm text-gray-900 leading-tight">{d.title}</h4>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                              isPartial
+                                ? 'bg-amber-100 text-amber-800'
+                                : isFull
+                                ? 'bg-purple-100 text-purple-800'
+                                : d.status === 'AVAILABLE'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : d.status === 'COMPLETED'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-gray-100 text-gray-700'
+                            }`}>
+                              {isPartial ? 'Partially Reserved' : isFull ? 'Fully Reserved' : d.status}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                            <span className="text-[10px] text-gray-500">{d.category}</span>
+                            {d.food_type && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {d.food_type}
+                              </span>
+                            )}
+                            <span className="text-[10px] text-gray-400">• ~{d.estimated_servings} people</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Portion Bar */}
+                      <div className="p-2.5 bg-white rounded-xl border border-slate-100 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-emerald-700">{d.available_quantity} {d.unit} Available</span>
+                          <span className="text-[11px] text-gray-500 font-medium">{d.reserved_quantity} Reserved</span>
+                        </div>
+                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                          <div style={{ width: `${pctReserved}%` }} className="bg-amber-400 h-full" />
+                          <div style={{ width: `${100 - pctReserved}%` }} className="bg-emerald-500 h-full" />
+                        </div>
+                        <div className="text-[10px] text-gray-400 flex items-center justify-between">
+                          <span>Total: {d.quantity} {d.unit}</span>
+                          <span>Deadline: {new Date(d.pickup_deadline).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                      </div>
+
+                      {/* Action buttons */}
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <Link
+                          to={`/donations/${d.id}`}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-700 hover:text-emerald-700 flex items-center gap-1.5 shadow-2xs"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View Public Page</span>
+                        </Link>
+                        {d.status === 'AVAILABLE' && (
+                          <button
+                            onClick={() => handleCancelDonation(d.id)}
+                            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 flex items-center gap-1.5 shadow-2xs"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Cancel</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       )}
@@ -1573,26 +1739,26 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 4. TAB: NGO REQUESTS                                                      */}
       {/* ========================================================================= */}
       {activeTab === 'requests' && (
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
                 <Inbox className="w-4 h-4" />
                 <span>Core Feature</span>
               </div>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight">NGO Allocation Requests</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">NGO Allocation Requests</h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Review requesting NGO, requested quantity, and approve with pickup OTP generation.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none w-full sm:w-auto">
               {['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map((filter) => (
                 <button
                   key={filter}
                   onClick={() => setRequestFilter(filter)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                     requestFilter === filter
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-emerald-600 text-white shadow-2xs'
                       : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
                   }`}
                 >
@@ -1610,11 +1776,11 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
               <p className="text-xs text-gray-500">No requests found under this filter.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {filteredRequests.map((req) => (
                 <div
                   key={req.id}
-                  className={`p-6 rounded-2xl border transition flex flex-col justify-between space-y-4 ${
+                  className={`p-4 sm:p-6 rounded-xl sm:rounded-2xl border transition flex flex-col justify-between space-y-3 sm:space-y-4 ${
                     req.status === 'PENDING'
                       ? 'border-amber-300 bg-amber-50/30'
                       : req.status === 'APPROVED'
@@ -1710,13 +1876,13 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 5. TAB: PICKUP & DELIVERY TRACKING                                        */}
       {/* ========================================================================= */}
       {activeTab === 'pickups' && (
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
           <div>
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
               <Truck className="w-4 h-4" />
               <span>Logistics &amp; Fulfillment</span>
             </div>
-            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Pickup &amp; Delivery Tracking</h2>
+            <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Pickup &amp; Delivery Tracking</h2>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
               Monitor volunteer couriers, delivery progress, and handover OTP verification in real-time.
             </p>
@@ -1731,14 +1897,14 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
               <p className="text-[11px] text-gray-400">When you approve an NGO request, a pickup dispatch is created here.</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {donorPickups.map((p) => {
                 const isDelivered = p.status === 'DELIVERED';
                 const isInTransit = p.status === 'IN_TRANSIT';
                 const isAssigned = p.status === 'ASSIGNED';
 
                 return (
-                  <div key={p.id} className="p-6 rounded-2xl border border-gray-200 bg-white shadow-2xs space-y-5">
+                  <div key={p.id} className="p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-gray-200 bg-white shadow-2xs space-y-4 sm:space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
                       <div>
                         <div className="flex items-center gap-2">
@@ -1831,27 +1997,27 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 6. TAB: DONATION HISTORY                                                  */}
       {/* ========================================================================= */}
       {activeTab === 'history' && (
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
                 <Clock className="w-4 h-4" />
                 <span>Archive &amp; Records</span>
               </div>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight">Donation History</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Donation History</h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Past records of completed, cancelled, and expired food surplus donations.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none w-full sm:w-auto">
               {['ALL', 'COMPLETED', 'CANCELLED', 'EXPIRED'].map((filter) => (
                 <button
                   key={filter}
                   onClick={() => setHistoryFilter(filter)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                     historyFilter === filter
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-emerald-600 text-white shadow-2xs'
                       : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
                   }`}
                 >
@@ -1880,50 +2046,88 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
               <p className="text-xs text-gray-500">No past donation records match your search.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="text-[11px] font-bold text-gray-400 uppercase border-b border-gray-100">
-                  <tr>
-                    <th className="pb-3">Food Listing</th>
-                    <th className="pb-3">Quantity Donated</th>
-                    <th className="pb-3">Date</th>
-                    <th className="pb-3">Final Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {historyList.map((d) => (
-                    <tr key={d.id} className="hover:bg-gray-50/50 transition">
-                      <td className="py-3.5 pr-4">
-                        <div className="font-bold text-gray-900">{d.title}</div>
-                        <div className="text-[11px] text-gray-400 flex items-center gap-1.5 flex-wrap mt-0.5">
-                          <span>{d.category}</span>
+            <>
+              {/* Desktop Table (>= 640px) */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="text-[11px] font-bold text-gray-400 uppercase border-b border-gray-100">
+                    <tr>
+                      <th className="pb-3">Food Listing</th>
+                      <th className="pb-3">Quantity Donated</th>
+                      <th className="pb-3">Date</th>
+                      <th className="pb-3">Final Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {historyList.map((d) => (
+                      <tr key={d.id} className="hover:bg-gray-50/50 transition">
+                        <td className="py-3.5 pr-4">
+                          <div className="font-bold text-gray-900">{d.title}</div>
+                          <div className="text-[11px] text-gray-400 flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span>{d.category}</span>
+                            {d.food_type && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {d.food_type}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-3.5 font-bold text-gray-700">
+                          {d.quantity} {d.unit} (~{d.estimated_servings} people)
+                        </td>
+                        <td className="py-3.5 text-gray-500">
+                          {new Date(d.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </td>
+                        <td className="py-3.5">
+                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                            d.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
+                            d.status === 'CANCELLED' ? 'bg-rose-100 text-rose-800' :
+                            'bg-gray-100 text-gray-700'
+                          }`}>
+                            {d.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards View (< 640px) */}
+              <div className="sm:hidden space-y-3">
+                {historyList.map((d) => (
+                  <div key={d.id} className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-sm text-gray-900 truncate">{d.title}</h4>
+                        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <span className="text-[10px] text-gray-500">{d.category}</span>
                           {d.food_type && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                               {d.food_type}
                             </span>
                           )}
                         </div>
-                      </td>
-                      <td className="py-3.5 font-bold text-gray-700">
-                        {d.quantity} {d.unit} (~{d.estimated_servings} people)
-                      </td>
-                      <td className="py-3.5 text-gray-500">
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        d.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
+                        d.status === 'CANCELLED' ? 'bg-rose-100 text-rose-800' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {d.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-200/60">
+                      <span className="font-bold text-gray-700">{d.quantity} {d.unit} (~{d.estimated_servings} people)</span>
+                      <span className="text-[11px] text-gray-500">
                         {new Date(d.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}
-                      </td>
-                      <td className="py-3.5">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                          d.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
-                          d.status === 'CANCELLED' ? 'bg-rose-100 text-rose-800' :
-                          'bg-gray-100 text-gray-700'
-                        }`}>
-                          {d.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       )}
@@ -1932,50 +2136,50 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 7. TAB: IMPACT & ANALYTICS                                                */}
       {/* ========================================================================= */}
       {activeTab === 'analytics' && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="space-y-5 sm:space-y-6">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
                 <BarChart3 className="w-4 h-4" />
                 <span>Environmental &amp; Social Impact</span>
               </div>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight">Impact &amp; Analytics</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Impact &amp; Analytics</h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Measurable food waste prevented and meals provided to communities in need.
               </p>
             </div>
 
-            {/* Impact Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
-                <span className="text-xs font-bold text-emerald-800 uppercase block">Food Rescued</span>
-                <p className="text-3xl font-black text-emerald-950 mt-1">~{Math.round(totalServingsRescued)}</p>
-                <p className="text-[11px] text-emerald-700 mt-0.5">Servings saved from landfill</p>
+            {/* Impact Cards - 2x2 Compact Grid on Mobile */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-emerald-50/80 border border-emerald-200">
+                <span className="text-[10px] sm:text-xs font-bold text-emerald-800 uppercase block truncate">Food Rescued</span>
+                <p className="text-2xl sm:text-3xl font-black text-emerald-950 mt-0.5 sm:mt-1">~{Math.round(totalServingsRescued)}</p>
+                <p className="text-[10px] sm:text-[11px] text-emerald-700 mt-0.5 truncate hidden xs:block">Servings saved</p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-teal-50/80 border border-teal-200">
-                <span className="text-xs font-bold text-teal-800 uppercase block">People Fed</span>
-                <p className="text-3xl font-black text-teal-950 mt-1">~{Math.round(totalServingsRescued)}</p>
-                <p className="text-[11px] text-teal-700 mt-0.5">Nutritious meals served</p>
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-teal-50/80 border border-teal-200">
+                <span className="text-[10px] sm:text-xs font-bold text-teal-800 uppercase block truncate">People Fed</span>
+                <p className="text-2xl sm:text-3xl font-black text-teal-950 mt-0.5 sm:mt-1">~{Math.round(totalServingsRescued)}</p>
+                <p className="text-[10px] sm:text-[11px] text-teal-700 mt-0.5 truncate hidden xs:block">Nutritious meals</p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-blue-50/80 border border-blue-200">
-                <span className="text-xs font-bold text-blue-800 uppercase block">Successful Rescues</span>
-                <p className="text-3xl font-black text-blue-950 mt-1">{completedDonations.length}</p>
-                <p className="text-[11px] text-blue-700 mt-0.5">Completed rescue cycles</p>
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-blue-50/80 border border-blue-200">
+                <span className="text-[10px] sm:text-xs font-bold text-blue-800 uppercase block truncate">Rescues</span>
+                <p className="text-2xl sm:text-3xl font-black text-blue-950 mt-0.5 sm:mt-1">{completedDonations.length}</p>
+                <p className="text-[10px] sm:text-[11px] text-blue-700 mt-0.5 truncate hidden xs:block">Completed cycles</p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-purple-50/80 border border-purple-200">
-                <span className="text-xs font-bold text-purple-800 uppercase block">CO2 Prevented</span>
-                <p className="text-3xl font-black text-purple-950 mt-1">~{Math.round(totalServingsRescued * 0.8)} kg</p>
-                <p className="text-[11px] text-purple-700 mt-0.5">Greenhouse gas averted</p>
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-purple-50/80 border border-purple-200">
+                <span className="text-[10px] sm:text-xs font-bold text-purple-800 uppercase block truncate">CO2 Prevented</span>
+                <p className="text-2xl sm:text-3xl font-black text-purple-950 mt-0.5 sm:mt-1">~{Math.round(totalServingsRescued * 0.8)} kg</p>
+                <p className="text-[10px] sm:text-[11px] text-purple-700 mt-0.5 truncate hidden xs:block">GHG averted</p>
               </div>
             </div>
 
             {/* Monthly Trends & Breakdown */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-4 border-t border-gray-100">
               {/* Monthly Trend Bars */}
-              <div className="p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-4">
+              <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-4">
                 <h3 className="font-bold text-sm text-gray-900">Monthly Donation Trends</h3>
                 <div className="space-y-3">
                   {[
@@ -1997,7 +2201,7 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
               </div>
 
               {/* Category Breakdown */}
-              <div className="p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-4">
+              <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-4">
                 <h3 className="font-bold text-sm text-gray-900">Food Category Distribution</h3>
                 <div className="space-y-3">
                   {[
@@ -2024,17 +2228,17 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
             </div>
 
             {/* Certificate Badge Banner */}
-            <div className="p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-white rounded-2xl border border-emerald-200 flex items-center justify-between">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-white rounded-2xl border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                  <Award className="w-6 h-6" />
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-gray-900">FoodBridge Sustainability Champion</h4>
                   <p className="text-xs text-gray-500">Recognized partner in local zero-hunger and surplus food redistribution.</p>
                 </div>
               </div>
-              <span className="hidden sm:inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
+              <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full self-start sm:self-auto shrink-0">
                 Active Tier 1 Rescuer
               </span>
             </div>
@@ -2046,31 +2250,31 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 8. TAB: NOTIFICATIONS                                                     */}
       {/* ========================================================================= */}
       {activeTab === 'notifications' && (
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
                 <Bell className="w-4 h-4" />
                 <span>Alerts &amp; Updates</span>
               </div>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight">Platform Notifications</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Platform Notifications</h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 New NGO food requests, courier dispatch alerts, and receipt confirmations.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setNotifFilter(notifFilter === 'ALL' ? 'UNREAD' : 'ALL')}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-gray-700 text-xs font-bold rounded-xl transition"
+                className="flex-1 sm:flex-initial px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-gray-700 text-xs font-bold rounded-xl transition cursor-pointer text-center"
               >
-                {notifFilter === 'ALL' ? 'Show Unread Only' : 'Show All'}
+                {notifFilter === 'ALL' ? 'Show Unread' : 'Show All'}
               </button>
               <button
                 onClick={handleMarkAllNotificationsRead}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-2xs"
+                className="flex-1 sm:flex-initial px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-2xs cursor-pointer text-center"
               >
-                Mark All as Read
+                Mark All Read
               </button>
             </div>
           </div>

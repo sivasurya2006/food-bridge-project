@@ -206,7 +206,7 @@ export default function CreateDonation() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-left">
+    <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6 text-left">
       <Link
         to="/donor/dashboard"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 transition"
@@ -214,7 +214,7 @@ export default function CreateDonation() {
         <ArrowLeft className="w-4 h-4" /> Back to Donor Portal
       </Link>
 
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
+      <div className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm space-y-5 sm:space-y-6">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 mb-1">
             <Utensils className="w-4 h-4" />
@@ -569,17 +569,17 @@ export default function CreateDonation() {
               </div>
 
               {/* Action Row */}
-              <div className="pt-4 flex gap-3">
+              <div className="pt-4 flex flex-col-reverse sm:flex-row gap-2.5 sm:gap-3">
                 <Link
                   to="/donor/dashboard"
-                  className="py-3 px-6 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-xl transition"
+                  className="w-full sm:w-auto text-center justify-center py-2.5 sm:py-3 px-6 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-xl transition"
                 >
                   Cancel
                 </Link>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-emerald-600/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 w-full sm:w-auto py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-emerald-600/20 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <PlusCircle className="w-4 h-4" />
                   {loading ? 'Publishing Food Listing...' : 'Publish Surplus Food Donation'}
