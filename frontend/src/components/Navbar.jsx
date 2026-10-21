@@ -56,6 +56,7 @@ export default function Navbar() {
       const tabName = path.replace('/ngo/', '');
       return location.pathname === path || (location.pathname.startsWith('/ngo') && location.search.includes(`tab=${tabName}`));
     }
+<<<<<<< HEAD
     if (path === '/volunteer/dashboard') {
       return (location.pathname === '/volunteer/dashboard' || location.pathname === '/volunteer') && (!location.search || location.search.includes('tab=dashboard'));
     }
@@ -67,6 +68,8 @@ export default function Navbar() {
         (tabName === 'deliveries' && location.pathname === '/volunteer/my-tasks')
       ));
     }
+=======
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
     return location.pathname === path;
   };
 
@@ -81,15 +84,22 @@ export default function Navbar() {
             ? 'bg-purple-700 text-white shadow-sm shadow-purple-700/30 font-bold'
             : isNGO
             ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30 font-bold'
+<<<<<<< HEAD
             : isVolunteer
             ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30 font-bold'
+=======
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
             : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 font-bold')
         : (isAdmin
             ? 'text-gray-600 hover:text-purple-800 hover:bg-purple-50/70'
             : isNGO
+<<<<<<< HEAD
             ? 'text-gray-600 hover:text-blue-800 hover:bg-blue-50/70'
             : isVolunteer
             ? 'text-gray-600 hover:text-amber-800 hover:bg-amber-50/70'
+=======
+            ? 'text-gray-600 hover:text-blue-700 hover:bg-blue-50/70'
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
             : 'text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/70')
     }
   `;
@@ -266,7 +276,7 @@ export default function Navbar() {
       <div className="space-y-6">
         {/* Brand Logo */}
         <Link
-          to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : '/home') : '/login'}
+          to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : '/home') : '/login'}
           onClick={closeMobile}
           className="flex items-center gap-3 group px-1"
         >
@@ -304,7 +314,7 @@ export default function Navbar() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="uppercase">{user.username.slice(0, 2)}</span>
+                <span className="uppercase">{(user?.username || 'U').slice(0, 2)}</span>
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -490,14 +500,22 @@ export default function Navbar() {
                 </Link>
 
                 {/* 2. Find Food Donations */}
+<<<<<<< HEAD
                 <Link to="/ngo/find" onClick={closeMobile} className={navItemClass('/ngo/find')}>
+=======
+                <Link to="/ngo/find-food" onClick={closeMobile} className={navItemClass('/ngo/find-food')}>
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <Utensils className="w-4 h-4 shrink-0 text-emerald-600" />
                   <span className="flex-1">2. Find Food Donations</span>
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">Core</span>
                 </Link>
 
                 {/* 3. Request Food */}
+<<<<<<< HEAD
                 <Link to="/ngo/request" onClick={closeMobile} className={navItemClass('/ngo/request')}>
+=======
+                <Link to="/ngo/request-food" onClick={closeMobile} className={navItemClass('/ngo/request-food')}>
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <PlusCircle className="w-4 h-4 shrink-0 text-blue-600" />
                   <span>3. Request Food</span>
                 </Link>
@@ -515,39 +533,66 @@ export default function Navbar() {
                 </Link>
 
                 {/* 6. Confirm Food Receipt */}
+<<<<<<< HEAD
                 <Link to="/ngo/receipts" onClick={closeMobile} className={navItemClass('/ngo/receipts')}>
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
                   <span className="flex-1">6. Confirm Food Receipt</span>
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">Core</span>
+=======
+                <Link to="/ngo/confirm-receipt" onClick={closeMobile} className={navItemClass('/ngo/confirm-receipt')}>
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-teal-600" />
+                  <span className="flex-1">6. Confirm Food Receipt</span>
+                  <span className="text-[10px] bg-teal-100 text-teal-800 font-bold px-1.5 py-0.2 rounded-full">Core</span>
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                 </Link>
 
                 {/* 7. Donation History */}
                 <Link to="/ngo/history" onClick={closeMobile} className={navItemClass('/ngo/history')}>
+<<<<<<< HEAD
                   <Clock className="w-4 h-4 shrink-0 text-slate-600" />
+=======
+                  <Clock className="w-4 h-4 shrink-0" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <span>7. Donation History</span>
                 </Link>
 
                 {/* 8. Beneficiary Distribution */}
                 <Link to="/ngo/distribution" onClick={closeMobile} className={navItemClass('/ngo/distribution')}>
+<<<<<<< HEAD
                   <Users className="w-4 h-4 shrink-0 text-teal-600" />
+=======
+                  <Users className="w-4 h-4 shrink-0 text-purple-600" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <span>8. Beneficiary Distribution</span>
                 </Link>
 
                 {/* 9. Impact & Analytics */}
                 <Link to="/ngo/analytics" onClick={closeMobile} className={navItemClass('/ngo/analytics')}>
+<<<<<<< HEAD
                   <BarChart3 className="w-4 h-4 shrink-0 text-purple-600" />
+=======
+                  <BarChart3 className="w-4 h-4 shrink-0 text-blue-600" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <span>9. Impact &amp; Analytics</span>
                 </Link>
 
                 {/* 10. Notifications */}
                 <Link to="/ngo/notifications" onClick={closeMobile} className={navItemClass('/ngo/notifications')}>
+<<<<<<< HEAD
                   <Bell className="w-4 h-4 shrink-0 text-amber-500" />
+=======
+                  <Bell className="w-4 h-4 shrink-0" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <span>10. Notifications</span>
                 </Link>
 
                 {/* 11. NGO Profile */}
                 <Link to="/ngo/profile" onClick={closeMobile} className={navItemClass('/ngo/profile')}>
+<<<<<<< HEAD
                   <Building2 className="w-4 h-4 shrink-0 text-blue-700" />
+=======
+                  <Building2 className="w-4 h-4 shrink-0 text-emerald-600" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   <span>11. NGO Profile</span>
                 </Link>
 
@@ -562,6 +607,7 @@ export default function Navbar() {
                 </button>
               </nav>
             </div>
+<<<<<<< HEAD
           ) : isVolunteer ? (
             /* Dedicated Volunteer Navigation: EXACT 6 MODULES */
             <div>
@@ -617,6 +663,8 @@ export default function Navbar() {
                 </button>
               </nav>
             </div>
+=======
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
           ) : (
             /* Standard Navigation for Public / Unauthenticated Users */
             <>
@@ -734,6 +782,7 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════
           MOBILE: Top Header Bar (when on mobile viewports)
       ══════════════════════════════════════════════════════════════ */}
+<<<<<<< HEAD
       <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 h-15 flex items-center justify-between">
         <Link
           to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'}
@@ -742,6 +791,12 @@ export default function Navbar() {
         >
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-xs">
             <HeartHandshake className="w-4.5 h-4.5" />
+=======
+      <header className="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 h-16 flex items-center justify-between">
+        <Link to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : '/home') : '/login'} className="flex items-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-sm">
+            <HeartHandshake className="w-5 h-5" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
           </div>
           <span className="font-black text-lg text-gray-900 tracking-tight">
             Food<span className="text-emerald-600">Bridge</span>
@@ -811,7 +866,7 @@ export default function Navbar() {
               {user.avatar ? (
                 <img src={user.avatar} alt={user.username} className="w-full h-full object-cover" width="32" height="32" loading="lazy" />
               ) : (
-                <span className="uppercase">{user.username.slice(0, 2)}</span>
+                <span className="uppercase">{(user?.username || 'U').slice(0, 2)}</span>
               )}
             </Link>
           </div>

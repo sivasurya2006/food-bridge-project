@@ -188,11 +188,21 @@ class NGOConfirmReceiptView(APIView):
                     notification_type='success'
                 )
 
+            condition = request.data.get('condition', 'GOOD')
+            verified_qty = request.data.get('verified_quantity', req.requested_quantity)
+            issue_notes = request.data.get('issue_notes', '')
+
+            log_details = f"Receipt confirmed by NGO {request.user.username}. Condition: {condition}, Verified Qty: {verified_qty} {donation.unit}"
+            if issue_notes:
+                log_details += f". Issue notes: {issue_notes}"
+                pickup.volunteer_notes = (pickup.volunteer_notes + f"\n[NGO Receipt Notes]: Condition: {condition}. {issue_notes}").strip()
+                pickup.save(update_fields=['volunteer_notes'])
+
             AuditLog.objects.create(
                 actor=request.user,
                 action='DELIVERY_CONFIRMED_RECEIPT',
                 target=f"Pickup #{pickup.id}",
-                details=f"Receipt confirmed by NGO {request.user.username}"
+                details=log_details
             )
 
         return Response({

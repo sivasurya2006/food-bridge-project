@@ -7,6 +7,7 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 8000,
 });
 
 // Attach Authorization Token if stored
@@ -58,7 +59,7 @@ export const api = {
   getMyVolunteerTasks: () => apiClient.get('/volunteer/my-tasks/'),
   verifyPickupOtp: (pickupId, otpCode) => apiClient.post(`/pickups/${pickupId}/verify-pickup/`, { otp_code: otpCode }),
   getNgoActiveDeliveries: () => apiClient.get('/ngo/active-deliveries/'),
-  confirmNgoReceipt: (pickupId) => apiClient.post(`/pickups/${pickupId}/confirm-receipt/`),
+  confirmNgoReceipt: (pickupId, data = {}) => apiClient.post(`/pickups/${pickupId}/confirm-receipt/`, data),
   getDonorPickups: () => apiClient.get('/donor/pickups/'),
 
   // Analytics & Notifications

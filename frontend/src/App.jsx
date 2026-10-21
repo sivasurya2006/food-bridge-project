@@ -93,12 +93,61 @@ function AppLayout({ children }) {
   );
 }
 
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error("ErrorBoundary caught an error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="p-8 max-w-xl mx-auto my-12 bg-white rounded-3xl border border-rose-200 shadow-xl space-y-4 text-left">
+          <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xl">
+            ⚠️
+          </div>
+          <h2 className="text-xl font-bold text-gray-900">Application Error</h2>
+          <p className="text-xs text-gray-500">A frontend rendering issue was caught:</p>
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-mono whitespace-pre-wrap">
+            {this.state.error?.message || String(this.state.error)}
+          </div>
+          <button
+            onClick={() => {
+              localStorage.removeItem('foodbridge_token');
+              window.location.href = '/login';
+            }}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold"
+          >
+            Clear Session &amp; Return to Login
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
+<<<<<<< HEAD
     <AuthProvider>
       <Router>
         <AppLayout>
           <Suspense fallback={<PageLoader />}>
+=======
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <AppLayout>
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
             <Routes>
             {/* Initial Website Entry: Login page for unauthenticated users, Role Dashboard for authenticated */}
             <Route path="/" element={<InitialEntry />} />
@@ -216,18 +265,32 @@ export default function App() {
                 }
               />
               <Route
+<<<<<<< HEAD
                 path="/ngo/find"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
                     <NgoDashboard defaultTab="find" />
+=======
+                path="/ngo/find-food"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="find-food" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   </ProtectedRoute>
                 }
               />
               <Route
+<<<<<<< HEAD
                 path="/ngo/request"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
                     <NgoDashboard defaultTab="request" />
+=======
+                path="/ngo/request-food"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="request-food" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   </ProtectedRoute>
                 }
               />
@@ -248,10 +311,17 @@ export default function App() {
                 }
               />
               <Route
+<<<<<<< HEAD
                 path="/ngo/receipts"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
                     <NgoDashboard defaultTab="receipts" />
+=======
+                path="/ngo/confirm-receipt"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="confirm-receipt" />
+>>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   </ProtectedRoute>
                 }
               />
@@ -474,5 +544,6 @@ export default function App() {
           </AppLayout>
         </Router>
       </AuthProvider>
+    </ErrorBoundary>
   );
 }
