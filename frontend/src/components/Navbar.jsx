@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import NotificationDropdown from './NotificationDropdown';
@@ -92,6 +92,93 @@ export default function Navbar() {
             : 'text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/70')
     }
   `;
+
+  const bottomNavRef = useRef(null);
+
+  // Auto-scroll active bottom nav button into view smoothly
+  useEffect(() => {
+    if (bottomNavRef.current) {
+      const activeEl = bottomNavRef.current.querySelector('[data-active="true"]');
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+  }, [location.pathname, location.search]);
+
+  // Mobile Bottom Navigation item list for the current role (All buttons at the bottom)
+  const bottomNavItems = useMemo(() => {
+    if (isAdmin) {
+      return [
+        { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/admin/users', label: 'Users', icon: Users },
+        { path: '/admin/ngos', label: 'NGOs', icon: ShieldCheck, badge: 'New' },
+        { path: '/admin/donations', label: 'Donations', icon: Utensils },
+        { path: '/admin/deliveries', label: 'Deliveries', icon: Truck },
+        { path: '/admin/complaints', label: 'Reports', icon: AlertTriangle },
+        { path: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+        { path: '/admin/notifications', label: 'Alerts', icon: Bell },
+        { path: '/admin/settings', label: 'Settings', icon: Settings },
+        { isLogout: true, label: 'Logout', icon: LogOut },
+      ];
+    }
+    if (isDonor) {
+      return [
+        { path: '/donor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/donor/create', label: 'Create', icon: PlusCircle, badge: 'Core' },
+        { path: '/donor/donations', label: 'Donations', icon: Utensils },
+        { path: '/donor/requests', label: 'Requests', icon: Inbox },
+        { path: '/donor/pickups', label: 'Pickups', icon: Truck },
+        { path: '/donor/history', label: 'History', icon: Clock },
+        { path: '/donor/analytics', label: 'Impact', icon: BarChart3 },
+        { path: '/donor/notifications', label: 'Alerts', icon: Bell },
+        { path: '/donor/profile', label: 'Profile', icon: User },
+        { isLogout: true, label: 'Logout', icon: LogOut },
+      ];
+    }
+    if (isNGO) {
+      return [
+        { path: '/ngo/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/ngo/find', label: 'Find Food', icon: Utensils, badge: 'Core' },
+        { path: '/ngo/request', label: 'Request', icon: PlusCircle },
+        { path: '/ngo/requests', label: 'Requests', icon: Inbox },
+        { path: '/ngo/deliveries', label: 'Deliveries', icon: Truck },
+        { path: '/ngo/receipts', label: 'Receipts', icon: CheckCircle2, badge: 'Core' },
+        { path: '/ngo/history', label: 'History', icon: Clock },
+        { path: '/ngo/distribution', label: 'Distribute', icon: Users },
+        { path: '/ngo/analytics', label: 'Impact', icon: BarChart3 },
+        { path: '/ngo/notifications', label: 'Alerts', icon: Bell },
+        { path: '/ngo/profile', label: 'Profile', icon: Building2 },
+        { isLogout: true, label: 'Logout', icon: LogOut },
+      ];
+    }
+    if (isVolunteer) {
+      return [
+        { path: '/volunteer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/volunteer/tasks', label: 'Find Tasks', icon: Utensils, badge: 'Open' },
+        { path: '/volunteer/deliveries', label: 'Deliveries', icon: Truck },
+        { path: '/volunteer/schedule', label: 'Schedule', icon: Clock },
+        { path: '/volunteer/impact', label: 'Impact', icon: BarChart3 },
+        { path: '/volunteer/profile', label: 'Profile', icon: User },
+        { isLogout: true, label: 'Logout', icon: LogOut },
+      ];
+    }
+    // Guest / Public items
+    return [
+      { path: '/home', label: 'Home', icon: Home },
+      { path: '/donations', label: 'Explore', icon: Utensils },
+      { path: '/how-it-works', label: 'How Works', icon: Info },
+      { path: '/safety', label: 'Safety', icon: Shield },
+      { path: '/login', label: 'Sign In', icon: User },
+    ];
+  }, [isAdmin, isDonor, isNGO, isVolunteer]);
+
+  const mobileActiveStyle = isAdmin
+    ? 'bg-purple-700 text-white font-bold shadow-sm shadow-purple-700/40'
+    : isNGO
+    ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/40'
+    : isVolunteer
+    ? 'bg-amber-600 text-white font-bold shadow-sm shadow-amber-600/40'
+    : 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/40';
 
   // Sidebar internal content used for both Desktop and Mobile Drawer
   const SidebarContent = () => (
@@ -568,20 +655,71 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════
           MOBILE: Top Header Bar (when on mobile viewports)
       ══════════════════════════════════════════════════════════════ */}
-      <header className="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 h-16 flex items-center justify-between">
-        <Link to={user ? (isAdmin ? '/admin/dashboard' : '/home') : '/login'} className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-sm">
-            <HeartHandshake className="w-5 h-5" />
+      <header className="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 h-15 flex items-center justify-between">
+        <Link to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'} className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-xs">
+            <HeartHandshake className="w-4.5 h-4.5" />
           </div>
-          <span className="font-black text-xl text-gray-900 tracking-tight">
+          <span className="font-black text-lg text-gray-900 tracking-tight">
             Food<span className="text-emerald-600">Bridge</span>
           </span>
         </Link>
 
-        {user && (
+        {user ? (
           <div className="flex items-center gap-2">
+            {/* Mobile Demo Account Switcher Button */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setDemoDropdownOpen(!demoDropdownOpen)}
+                className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-1 text-[11px] font-bold transition"
+                title="Quick Demo Role Switch"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                <span className="hidden xs:inline">Demo</span>
+              </button>
+
+              {demoDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 space-y-0.5">
+                  <div className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                    Switch Demo Account
+                  </div>
+                  <button
+                    onClick={() => handleDemoSwitch('DONOR')}
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                  >
+                    <span>🏨 Donor</span>
+                    {isDonor && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                  </button>
+                  <button
+                    onClick={() => handleDemoSwitch('NGO')}
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                  >
+                    <span>🤝 NGO</span>
+                    {isNGO && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                  </button>
+                  <button
+                    onClick={() => handleDemoSwitch('VOLUNTEER')}
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                  >
+                    <span>🚴 Volunteer</span>
+                    {isVolunteer && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                  </button>
+                  <button
+                    onClick={() => handleDemoSwitch('ADMIN')}
+                    className="w-full text-left px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg flex items-center justify-between"
+                  >
+                    <span>🛡️ Platform Admin</span>
+                    {isAdmin && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <NotificationDropdown />
+
             <Link
-              to="/profile"
+              to={isDonor ? '/donor/profile' : isAdmin ? '/admin/settings' : isNGO ? '/ngo/profile' : isVolunteer ? '/volunteer/profile' : '/profile'}
               className="w-8 h-8 rounded-lg overflow-hidden bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300"
               title="My Profile"
             >
@@ -591,17 +729,93 @@ export default function Navbar() {
                 <span className="uppercase">{user.username.slice(0, 2)}</span>
               )}
             </Link>
-            <NotificationDropdown />
+
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-gray-700 hover:bg-gray-100 border border-gray-200"
-              aria-label="Toggle navigation menu"
+              className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 border border-gray-200"
+              aria-label="Toggle full navigation drawer"
+              title="Full Menu Drawer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Link
+              to="/login"
+              className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition shadow-xs"
+            >
+              Sign In
+            </Link>
+          </div>
         )}
       </header>
+
+      {/* ═══════════════════════════════════════════════════════════
+          MOBILE: Fixed Bottom Navigation Bar (ALL buttons at the bottom!)
+      ══════════════════════════════════════════════════════════════ */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-1 py-1 safe-area-bottom"
+      >
+        <div
+          ref={bottomNavRef}
+          className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth touch-pan-x px-1"
+        >
+          {bottomNavItems.map((item, idx) => {
+            if (item.isLogout) {
+              return (
+                <button
+                  key="mobile-bottom-logout"
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex flex-col items-center justify-center shrink-0 min-w-[62px] py-1 px-1.5 rounded-xl text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="Logout"
+                >
+                  <LogOut className="w-5 h-5 shrink-0 text-rose-600 mb-0.5" />
+                  <span className="text-[10px] font-bold leading-tight truncate max-w-[60px]">
+                    {item.label}
+                  </span>
+                </button>
+              );
+            }
+
+            const active = isActive(item.path);
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.path || idx}
+                to={item.path}
+                data-active={active}
+                className={`flex flex-col items-center justify-center shrink-0 min-w-[62px] py-1 px-1.5 rounded-xl transition text-center ${
+                  active
+                    ? `${mobileActiveStyle} scale-102`
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                }`}
+              >
+                <div className="relative flex items-center justify-center">
+                  <Icon className="w-5 h-5 shrink-0 mb-0.5" />
+                  {item.badge && (
+                    <span
+                      className={`absolute -top-1 -right-2 px-1 py-0 text-[8px] font-bold rounded-full ${
+                        active
+                          ? 'bg-white text-emerald-800'
+                          : 'bg-amber-100 text-amber-800 border border-amber-200'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] font-semibold leading-tight tracking-tight truncate max-w-[60px] block">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* ═══════════════════════════════════════════════════════════
           MOBILE DRAWER: Slide-over navigation panel
@@ -612,7 +826,7 @@ export default function Navbar() {
             className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
             onClick={closeMobile}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col justify-between overflow-y-auto shadow-2xl z-10">
+          <aside className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col justify-between overflow-y-auto shadow-2xl z-10 pb-20">
             <SidebarContent />
           </aside>
         </div>
