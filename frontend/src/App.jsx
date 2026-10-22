@@ -137,18 +137,12 @@ class ErrorBoundary extends React.Component {
 
 export default function App() {
   return (
-<<<<<<< HEAD
-    <AuthProvider>
-      <Router>
-        <AppLayout>
-          <Suspense fallback={<PageLoader />}>
-=======
     <ErrorBoundary>
       <AuthProvider>
         <Router>
           <AppLayout>
->>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
-            <Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
             {/* Initial Website Entry: Login page for unauthenticated users, Role Dashboard for authenticated */}
             <Route path="/" element={<InitialEntry />} />
             <Route path="/login" element={<Login />} />
@@ -265,32 +259,34 @@ export default function App() {
                 }
               />
               <Route
-<<<<<<< HEAD
                 path="/ngo/find"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
                     <NgoDashboard defaultTab="find" />
-=======
-                path="/ngo/find-food"
-                element={
-                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
-                    <NgoDashboard defaultTab="find-food" />
->>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
                   </ProtectedRoute>
                 }
               />
               <Route
-<<<<<<< HEAD
+                path="/ngo/find-food"
+                element={
+                  <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
+                    <NgoDashboard defaultTab="find" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/ngo/request"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
                     <NgoDashboard defaultTab="request" />
-=======
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/ngo/request-food"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
-                    <NgoDashboard defaultTab="request-food" />
->>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
+                    <NgoDashboard defaultTab="request" />
                   </ProtectedRoute>
                 }
               />
@@ -311,17 +307,18 @@ export default function App() {
                 }
               />
               <Route
-<<<<<<< HEAD
                 path="/ngo/receipts"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
                     <NgoDashboard defaultTab="receipts" />
-=======
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/ngo/confirm-receipt"
                 element={
                   <ProtectedRoute allowedRoles={['NGO', 'ADMIN']}>
-                    <NgoDashboard defaultTab="confirm-receipt" />
->>>>>>> 8ef6aaf0733e61e8b009dc6a73db66fb60dce54b
+                    <NgoDashboard defaultTab="receipts" />
                   </ProtectedRoute>
                 }
               />
