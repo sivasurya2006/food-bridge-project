@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
 import StatsCard from '../../components/StatsCard';
 import VerifyOtpModal from '../../components/VerifyOtpModal';
+import ReportUserModal from '../../components/ReportUserModal';
 import {
   LayoutDashboard, Utensils, Truck, Clock, BarChart3,
   User, CheckCircle2, KeyRound, MapPin, Building2,
@@ -47,6 +48,19 @@ export default function VolunteerDashboard({ defaultTab = 'dashboard' }) {
   // Interaction feedback states
   const [actionLoading, setActionLoading] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
+
+  // Safety Incident & User Report Modal State
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportTargetUser, setReportTargetUser] = useState(null);
+  const [reportDonation, setReportDonation] = useState(null);
+  const [reportContextTitle, setReportContextTitle] = useState('');
+
+  const openReportModal = ({ user: targetUser, donation, contextTitle }) => {
+    setReportTargetUser(targetUser);
+    setReportDonation(donation);
+    setReportContextTitle(contextTitle || 'Safety Incident Report');
+    setReportModalOpen(true);
+  };
 
   // Search & Filter States
   const [taskSearch, setTaskSearch] = useState('');
@@ -437,6 +451,22 @@ export default function VolunteerDashboard({ defaultTab = 'dashboard' }) {
                     <span>Food Collected! Please deliver to the destination NGO. The NGO will confirm final receipt upon arrival.</span>
                   </div>
                 )}
+
+                {/* Report Pickup / Party Issue */}
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => openReportModal({
+                      user: { username: t.donor_username, role: 'DONOR' },
+                      donation: { id: t.donation_request_id, title: t.donation_title },
+                      contextTitle: `Delivery Task #${t.id} - ${t.donation_title}`
+                    })}
+                    className="text-[11px] font-bold text-gray-400 hover:text-rose-600 flex items-center gap-1 transition cursor-pointer"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                    <span>Report Issue with Pickup / Party</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -1160,6 +1190,18 @@ export default function VolunteerDashboard({ defaultTab = 'dashboard' }) {
           }}
         />
       )}
+
+      {/* Safety Incident & User Report Modal */}
+      <ReportUserModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        targetUser={reportTargetUser}
+        donation={reportDonation}
+        contextTitle={reportContextTitle}
+        onSuccess={() => {
+          showFeedback('success', 'Your incident report has been submitted to FoodBridge Safety administrators.');
+        }}
+      />
     </div>
   );
 }

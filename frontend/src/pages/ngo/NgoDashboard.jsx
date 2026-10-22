@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
 import StatsCard from '../../components/StatsCard';
+import ReportUserModal from '../../components/ReportUserModal';
 import {
   LayoutDashboard, Utensils, PlusCircle, Inbox, Truck,
   CheckCircle2, Clock, Users, BarChart3, Bell, Building2,
@@ -49,6 +50,19 @@ export default function NgoDashboard({ defaultTab = 'dashboard' }) {
   // Interaction feedback states
   const [actionLoading, setActionLoading] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
+
+  // Safety Incident & User Report Modal State
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportTargetUser, setReportTargetUser] = useState(null);
+  const [reportDonation, setReportDonation] = useState(null);
+  const [reportContextTitle, setReportContextTitle] = useState('');
+
+  const openReportModal = ({ user: targetUser, donation, contextTitle }) => {
+    setReportTargetUser(targetUser);
+    setReportDonation(donation);
+    setReportContextTitle(contextTitle || 'Safety Incident Report');
+    setReportModalOpen(true);
+  };
 
   // Search & Filter States
   const [findSearch, setFindSearch] = useState('');
@@ -382,14 +396,28 @@ export default function NgoDashboard({ defaultTab = 'dashboard' }) {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleStartRequest(d)}
-                      className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm shadow-blue-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <PlusCircle className="w-4 h-4" />
-                      <span>Request This Food</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStartRequest(d)}
+                        className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm shadow-blue-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <PlusCircle className="w-4 h-4" />
+                        <span>Request This Food</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openReportModal({
+                          user: { username: d.donor_username, name: d.donor_name || d.donor_username, role: 'DONOR' },
+                          donation: { id: d.id, title: d.title },
+                          contextTitle: `Food Donation Listing: ${d.title}`
+                        })}
+                        className="p-2.5 bg-gray-50 hover:bg-rose-50 text-gray-400 hover:text-rose-600 border border-gray-200 hover:border-rose-200 rounded-xl transition cursor-pointer"
+                        title="Report fake or unsafe food listing"
+                      >
+                        <AlertTriangle className="w-4 h-4 text-rose-500" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -754,25 +782,39 @@ export default function NgoDashboard({ defaultTab = 'dashboard' }) {
                       </td>
 
                       <td className="py-3.5 px-4 text-right">
-                        {req.status === 'PENDING' && (
+                        <div className="flex items-center justify-end gap-2">
+                          {req.status === 'PENDING' && (
+                            <button
+                              type="button"
+                              onClick={() => handleCancelRequest(req.id)}
+                              disabled={actionLoading === `cancel-req-${req.id}`}
+                              className="px-3 py-1 bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold rounded-lg transition cursor-pointer"
+                            >
+                              {actionLoading === `cancel-req-${req.id}` ? 'Cancelling...' : 'Cancel Request'}
+                            </button>
+                          )}
+                          {req.status === 'APPROVED' && (
+                            <button
+                              type="button"
+                              onClick={() => switchTab('deliveries')}
+                              className="px-3 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold rounded-lg transition cursor-pointer"
+                            >
+                              Track Delivery →
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => handleCancelRequest(req.id)}
-                            disabled={actionLoading === `cancel-req-${req.id}`}
-                            className="px-3 py-1 bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold rounded-lg transition"
+                            onClick={() => openReportModal({
+                              user: { username: req.donor_username, role: 'DONOR' },
+                              donation: { id: req.donation, title: req.donation_title },
+                              contextTitle: `Food Request #${req.id} - ${req.donation_title}`
+                            })}
+                            className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                            title="Report donor or listing issue to admin"
                           >
-                            {actionLoading === `cancel-req-${req.id}` ? 'Cancelling...' : 'Cancel Request'}
+                            <AlertTriangle className="w-4 h-4 text-rose-500" />
                           </button>
-                        )}
-                        {req.status === 'APPROVED' && (
-                          <button
-                            type="button"
-                            onClick={() => switchTab('deliveries')}
-                            className="px-3 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold rounded-lg transition"
-                          >
-                            Track Delivery →
-                          </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -908,6 +950,21 @@ export default function NgoDashboard({ defaultTab = 'dashboard' }) {
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Go to Confirm Receipt</span>
                 </button>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => openReportModal({
+                      user: p.volunteer ? { username: p.volunteer_username, role: 'VOLUNTEER' } : { username: p.donor_username, role: 'DONOR' },
+                      donation: { id: p.donation_request_id, title: p.donation_title },
+                      contextTitle: `Active Delivery #${p.id} - ${p.donation_title}`
+                    })}
+                    className="text-[11px] font-bold text-gray-400 hover:text-rose-600 flex items-center gap-1 transition cursor-pointer"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                    <span>Report Delivery Issue</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -997,24 +1054,39 @@ export default function NgoDashboard({ defaultTab = 'dashboard' }) {
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleConfirm(p.id)}
-                    disabled={actionLoading === `confirm-${p.id}`}
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-sm shadow-emerald-600/30 transition flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    {actionLoading === `confirm-${p.id}` ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Confirming Receipt...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Confirm Food Receipt &amp; Accept</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleConfirm(p.id)}
+                      disabled={actionLoading === `confirm-${p.id}`}
+                      className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-sm shadow-emerald-600/30 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {actionLoading === `confirm-${p.id}` ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>Confirming Receipt...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Confirm Food Receipt &amp; Accept</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openReportModal({
+                        user: { username: p.donor_username, role: 'DONOR' },
+                        donation: { id: p.donation_request_id, title: p.donation_title },
+                        contextTitle: `Delivery Receipt Concern: ${p.donation_title}`
+                      })}
+                      className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      title="Report food condition, spoilage, or missing quantity to admin"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-rose-600" />
+                      <span>Report Issue</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -2038,6 +2110,21 @@ export default function NgoDashboard({ defaultTab = 'dashboard' }) {
           {activeTab === 'profile' && <NgoProfileTab />}
         </>
       )}
+
+      {/* Safety Incident & User Report Modal */}
+      <ReportUserModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        targetUser={reportTargetUser}
+        donation={reportDonation}
+        contextTitle={reportContextTitle}
+        onSuccess={() => {
+          setActionMessage({
+            type: 'success',
+            text: 'Your report has been submitted to FoodBridge administrators for safety investigation.'
+          });
+        }}
+      />
     </div>
   );
 }

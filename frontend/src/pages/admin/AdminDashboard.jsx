@@ -1312,10 +1312,13 @@ export default function AdminDashboard({ defaultTab = 'dashboard' }) {
                   </p>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 pt-1">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
                       <span>Reported by: <strong>@{comp.reported_by_username || 'user'}</strong></span>
                       {comp.reported_user_username && (
-                        <span>Against: <strong>@{comp.reported_user_username}</strong></span>
+                        <span>Against: <strong className="text-rose-700">@{comp.reported_user_username}</strong></span>
+                      )}
+                      {comp.donation_id && (
+                        <span className="px-2 py-0.5 rounded-md bg-gray-200 text-gray-800 text-[10px] font-bold">Donation #{comp.donation_id}</span>
                       )}
                       <span>Filed: {new Date(comp.created_at).toLocaleDateString()}</span>
                     </div>

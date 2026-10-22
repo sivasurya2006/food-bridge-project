@@ -303,6 +303,83 @@ class AdminComplaintActionView(APIView):
         return Response(ComplaintSerializer(complaint).data)
 
 
+class ComplaintCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role == 'ADMIN' or request.user.is_staff:
+            complaints = Complaint.objects.all().select_related('reported_by', 'reported_user').order_by('-created_at')
+        else:
+            complaints = Complaint.objects.filter(reported_by=request.user).select_related('reported_by', 'reported_user').order_by('-created_at')
+
+        status_filter = request.query_params.get('status')
+        if status_filter and status_filter != 'ALL':
+            complaints = complaints.filter(status=status_filter.upper())
+
+        serializer = ComplaintSerializer(complaints, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        data = request.data
+        reported_user_id = data.get('reported_user') or data.get('reported_user_id')
+        reported_user_username = data.get('reported_user_username')
+
+        reported_user = None
+        if reported_user_id:
+            try:
+                reported_user = User.objects.filter(id=int(reported_user_id)).first()
+            except (ValueError, TypeError):
+                pass
+
+        if not reported_user and reported_user_username:
+            reported_user = User.objects.filter(username=reported_user_username).first()
+
+        title = (data.get('title') or data.get('reason') or 'Incident Report').strip()
+        category = (data.get('category') or 'Quality / Safety').strip()
+        description = (data.get('description') or '').strip()
+        donation_id = data.get('donation_id')
+        try:
+            donation_id = int(donation_id) if donation_id is not None else None
+        except (ValueError, TypeError):
+            donation_id = None
+
+        if not description:
+            return Response({'error': 'Please provide a detailed description for this report.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        complaint = Complaint.objects.create(
+            reported_by=request.user,
+            reported_user=reported_user,
+            donation_id=donation_id,
+            title=title[:200],
+            category=category[:100],
+            description=description,
+            status='PENDING'
+        )
+
+        AuditLog.objects.create(
+            actor=request.user,
+            action="REPORT_FILED",
+            target=f"Complaint #{complaint.id}",
+            details=f"Filed against @{reported_user.username if reported_user else 'Platform/Listing'}. Category: {category}. Title: {title}"
+        )
+
+        # Notify admins
+        try:
+            from notifications.models import Notification
+            admins = User.objects.filter(Q(role='ADMIN') | Q(is_staff=True))
+            for admin in admins:
+                Notification.objects.create(
+                    user=admin,
+                    title=f"New User Report: {title[:60]}",
+                    message=f"@{request.user.username} reported @{reported_user.username if reported_user else 'an incident'}. Category: {category}. Description: {description[:120]}...",
+                    notification_type='warning'
+                )
+        except Exception:
+            pass
+
+        return Response(ComplaintSerializer(complaint).data, status=status.HTTP_201_CREATED)
+
+
 class AdminPlatformSettingsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 

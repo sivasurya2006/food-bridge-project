@@ -68,6 +68,11 @@ export const api = {
   markNotificationRead: (id) => apiClient.post(`/notifications/${id}/read/`),
   markAllNotificationsRead: () => apiClient.post('/notifications/read-all/'),
 
+  // Complaints & Incident Reporting (User & Admin)
+  reportUser: (data) => apiClient.post('/complaints/', data),
+  submitComplaint: (data) => apiClient.post('/complaints/', data),
+  getMyComplaints: () => apiClient.get('/complaints/'),
+
   // Admin Management Suite
   getAdminUsers: (params) => apiClient.get('/admin/users/', { params }),
   toggleUserStatus: (id) => apiClient.post(`/admin/users/${id}/toggle-status/`),
@@ -77,6 +82,5 @@ export const api = {
   updateAdminSettings: (data) => apiClient.post('/admin/settings/', data),
   getAdminAnalyticsDetailed: () => apiClient.get('/admin/analytics/'),
 };
-
 
 export default apiClient;

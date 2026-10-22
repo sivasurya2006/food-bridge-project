@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
 import StatsCard from '../../components/StatsCard';
+import ReportUserModal from '../../components/ReportUserModal';
 import {
   LayoutDashboard, PlusCircle, Utensils, Inbox, Truck,
   Clock, BarChart3, Bell, User, LogOut, CheckCircle2,
@@ -47,6 +48,19 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
   const [actionLoading, setActionLoading] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+
+  // Report Incident / User Modal State
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportTargetUser, setReportTargetUser] = useState(null);
+  const [reportDonation, setReportDonation] = useState(null);
+  const [reportContextTitle, setReportContextTitle] = useState('');
+
+  const openReportModal = ({ user: targetUser, donation, contextTitle }) => {
+    setReportTargetUser(targetUser);
+    setReportDonation(donation);
+    setReportContextTitle(contextTitle || 'Safety Incident Report');
+    setReportModalOpen(true);
+  };
 
   // Search & Filter states
   const [donationFilter, setDonationFilter] = useState('ALL');
@@ -1172,21 +1186,33 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                       </div>
                     </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                    <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
                       <button
                         onClick={() => handleRejectRequest(req.id)}
                         disabled={actionLoading === `reject-${req.id}`}
-                        className="w-1/3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition cursor-pointer"
+                        className="w-1/4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition cursor-pointer"
                       >
                         Decline
                       </button>
                       <button
                         onClick={() => handleApproveRequest(req.id)}
                         disabled={actionLoading === `approve-${req.id}`}
-                        className="w-2/3 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                        className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{actionLoading === `approve-${req.id}` ? 'Approving...' : 'Approve & OTP'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openReportModal({
+                          user: { id: req.receiver, username: req.receiver_username, name: req.receiver_org_name || req.receiver_username, role: 'NGO' },
+                          donation: { id: req.donation, title: req.donation_title },
+                          contextTitle: `Pending Request #${req.id} - ${req.donation_title}`
+                        })}
+                        className="p-2 bg-gray-50 hover:bg-rose-50 text-gray-400 hover:text-rose-600 border border-gray-200 hover:border-rose-200 rounded-xl transition cursor-pointer"
+                        title="Report this NGO / request to admin"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                       </button>
                     </div>
                   </div>
@@ -1845,23 +1871,51 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                     )}
                   </div>
 
-                  {/* Actions for Pending Requests */}
-                  {req.status === 'PENDING' && (
-                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                  {/* Actions for Requests */}
+                  {req.status === 'PENDING' ? (
+                    <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
                       <button
                         onClick={() => handleRejectRequest(req.id)}
                         disabled={actionLoading === `reject-${req.id}`}
-                        className="w-1/3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition cursor-pointer"
+                        className="w-1/4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition cursor-pointer"
                       >
                         Decline
                       </button>
                       <button
                         onClick={() => handleApproveRequest(req.id)}
                         disabled={actionLoading === `approve-${req.id}`}
-                        className="w-2/3 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                        className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         <span>{actionLoading === `approve-${req.id}` ? 'Approving...' : 'Approve & Generate OTP'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openReportModal({
+                          user: { id: req.receiver, username: req.receiver_username, name: req.receiver_org_name || req.receiver_username, role: 'NGO' },
+                          donation: { id: req.donation, title: req.donation_title },
+                          contextTitle: `NGO Request #${req.id} - ${req.donation_title}`
+                        })}
+                        className="py-2.5 px-3 bg-gray-50 hover:bg-rose-50 text-gray-500 hover:text-rose-600 border border-gray-200 hover:border-rose-200 rounded-xl transition flex items-center justify-center gap-1 text-xs font-bold cursor-pointer"
+                        title="Report this NGO to Admin"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                        <span className="text-[11px]">Report</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex justify-end pt-2 border-t border-gray-100">
+                      <button
+                        type="button"
+                        onClick={() => openReportModal({
+                          user: { id: req.receiver, username: req.receiver_username, name: req.receiver_org_name || req.receiver_username, role: 'NGO' },
+                          donation: { id: req.donation, title: req.donation_title },
+                          contextTitle: `NGO Request #${req.id} - ${req.donation_title}`
+                        })}
+                        className="py-1.5 px-3 bg-gray-50 hover:bg-rose-50 text-gray-500 hover:text-rose-600 border border-gray-200 hover:border-rose-200 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                        <span>Report NGO / Request</span>
                       </button>
                     </div>
                   )}
@@ -1984,6 +2038,22 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
                         <div className={`w-1/4 h-full ${isInTransit || isDelivered ? 'bg-emerald-500' : 'bg-transparent'}`} />
                         <div className={`w-1/4 h-full ${isDelivered ? 'bg-blue-600' : 'bg-transparent'}`} />
                       </div>
+                    </div>
+
+                    {/* Report Delivery Issue */}
+                    <div className="flex justify-end pt-2 border-t border-gray-100">
+                      <button
+                        type="button"
+                        onClick={() => openReportModal({
+                          user: p.volunteer_username ? { username: p.volunteer_username, role: 'VOLUNTEER' } : { username: p.receiver_username, name: p.receiver_org_name, role: 'NGO' },
+                          donation: { id: p.donation_request_id, title: p.donation_title },
+                          contextTitle: `Pickup #${p.id} - ${p.donation_title}`
+                        })}
+                        className="text-[11px] font-bold text-gray-400 hover:text-rose-600 flex items-center gap-1 transition cursor-pointer"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                        <span>Report Delivery Issue</span>
+                      </button>
                     </div>
                   </div>
                 );
@@ -2324,6 +2394,21 @@ export default function DonorDashboard({ defaultTab = 'dashboard' }) {
       {/* 9. TAB: MY PROFILE                                                        */}
       {/* ========================================================================= */}
       {activeTab === 'profile' && <DonorProfileTab />}
+
+      {/* Safety Incident & User Report Modal */}
+      <ReportUserModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        targetUser={reportTargetUser}
+        donation={reportDonation}
+        contextTitle={reportContextTitle}
+        onSuccess={() => {
+          setActionMessage({
+            type: 'success',
+            text: 'Your report has been submitted to FoodBridge administrators for safety investigation.'
+          });
+        }}
+      />
     </div>
   );
 }
