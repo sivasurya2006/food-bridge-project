@@ -13,10 +13,12 @@ export default function Navbar() {
   const { user, logout, demoLogin, isDonor, isNGO, isVolunteer, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
   const [demoDropdownOpen, setDemoDropdownOpen] = useState(false);
 
   const handleLogout = async () => {
+    setMobileSidebarOpen(false);
     setBottomSheetOpen(false);
     await logout();
     navigate('/login');
@@ -24,6 +26,7 @@ export default function Navbar() {
 
   const handleDemoSwitch = async (role) => {
     setDemoDropdownOpen(false);
+    setMobileSidebarOpen(false);
     setBottomSheetOpen(false);
     const res = await demoLogin(role);
     if (res.success) {
@@ -70,8 +73,42 @@ export default function Navbar() {
     return location.pathname === path;
   };
 
-  const closeMobile = () => setMobileMenuOpen(false);
+  const closeMobile = () => {
+    setMobileSidebarOpen(false);
+    setBottomSheetOpen(false);
+  };
 
+  // Close mobile menus on route changes
+  useEffect(() => {
+    setMobileSidebarOpen(false);
+    setBottomSheetOpen(false);
+    setDemoDropdownOpen(false);
+  }, [location.pathname, location.search]);
+
+  // Prevent background scrolling when mobile drawer or bottom sheet is open
+  useEffect(() => {
+    if (mobileSidebarOpen || bottomSheetOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileSidebarOpen, bottomSheetOpen]);
+
+  // Handle Escape key to close mobile overlays
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileSidebarOpen(false);
+        setBottomSheetOpen(false);
+        setDemoDropdownOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const navItemClass = (path) => `
     flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all
@@ -93,11 +130,6 @@ export default function Navbar() {
             : 'text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/70')
     }
   `;
-
-  // Close mobile bottom sheet when route changes
-  useEffect(() => {
-    setBottomSheetOpen(false);
-  }, [location.pathname, location.search]);
 
   // 5 Primary Instagram / Spotify style Bottom Tabs
   const instagramTabs = useMemo(() => {
@@ -260,33 +292,47 @@ export default function Navbar() {
     : 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/40';
 
   // Sidebar internal content used for both Desktop and Mobile Drawer
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full justify-between p-4 sm:p-5 text-left">
+  const SidebarContent = ({ isMobileDrawer = false }) => (
+    <div className="flex flex-col h-full justify-between p-4 sm:p-5 text-left pb-8 sm:pb-5">
       {/* Top brand + Navigation Links */}
       <div className="space-y-6">
-        {/* Brand Logo */}
-        <Link
-          to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : '/home') : '/login'}
-          onClick={closeMobile}
-          className="flex items-center gap-3 group px-1"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform shrink-0">
-            <HeartHandshake className="w-7 h-7" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-black text-2xl text-gray-900 tracking-tight leading-none">
-                Food<span className="text-emerald-600">Bridge</span>
-              </span>
-              <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Rescue
-              </span>
+        {/* Brand Logo & Mobile Close Button */}
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'}
+            onClick={closeMobile}
+            className="flex items-center gap-3 group px-1 min-w-0"
+          >
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform shrink-0">
+              <HeartHandshake className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
-            <p className="text-[11px] text-gray-400 font-medium tracking-wide mt-0.5">
-              Surplus Food Rescue
-            </p>
-          </div>
-        </Link>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-black text-xl sm:text-2xl text-gray-900 tracking-tight leading-none">
+                  Food<span className="text-emerald-600">Bridge</span>
+                </span>
+                <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Rescue
+                </span>
+              </div>
+              <p className="text-[11px] text-gray-400 font-medium tracking-wide mt-0.5 truncate">
+                Surplus Food Rescue
+              </p>
+            </div>
+          </Link>
+
+          {isMobileDrawer && (
+            <button
+              type="button"
+              onClick={closeMobile}
+              className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-600 flex items-center justify-center transition cursor-pointer shrink-0"
+              aria-label="Close Navigation Sidebar"
+              title="Close Sidebar"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
 
         {/* User Role Card */}
         {user && (
@@ -650,7 +696,7 @@ export default function Navbar() {
       </div>
 
       {/* Bottom Controls: Demo Switcher + Notifications + Logout */}
-      {user && (
+      {user ? (
         <div className="pt-4 border-t border-gray-200 space-y-3">
           {/* Demo Role Switcher */}
           <div className="relative">
@@ -710,13 +756,24 @@ export default function Navbar() {
 
             <button
               onClick={handleLogout}
-              className="flex-1 py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition border border-rose-200 flex items-center justify-center gap-1.5"
+              className="flex-1 py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition border border-rose-200 flex items-center justify-center gap-1.5 cursor-pointer"
               title="Sign Out"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
             </button>
           </div>
+        </div>
+      ) : (
+        <div className="pt-4 border-t border-gray-200">
+          <Link
+            to="/login"
+            onClick={closeMobile}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition"
+          >
+            <User className="w-4 h-4" />
+            <span>Sign In to FoodBridge</span>
+          </Link>
         </div>
       )}
     </div>
@@ -727,44 +784,92 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════
           DESKTOP: Fixed Vertical Sidebar on the LEFT
       ══════════════════════════════════════════════════════════════ */}
-      <aside className="hidden md:flex flex-col fixed top-0 left-0 bottom-0 w-64 lg:w-72 bg-white border-r border-gray-200 z-40 overflow-y-auto">
-        <SidebarContent />
+      <aside 
+        aria-label="Desktop Sidebar Navigation"
+        className="hidden md:flex flex-col fixed top-0 left-0 bottom-0 w-64 lg:w-72 bg-white border-r border-gray-200 z-40 overflow-y-auto overscroll-contain"
+      >
+        <SidebarContent isMobileDrawer={false} />
       </aside>
+
+      {/* ═══════════════════════════════════════════════════════════
+          MOBILE: Collapsible Slide-in Sidebar Drawer
+      ══════════════════════════════════════════════════════════════ */}
+      <div
+        className={`fixed inset-0 z-50 md:hidden transition-all duration-300 ${
+          mobileSidebarOpen ? 'visible' : 'invisible pointer-events-none'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile Navigation Sidebar Drawer"
+      >
+        {/* Dark Backdrop Overlay */}
+        <div
+          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ${
+            mobileSidebarOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
+        />
+
+        {/* Slide-in Drawer Container */}
+        <aside
+          className={`fixed top-0 left-0 bottom-0 w-[84vw] max-w-xs sm:w-80 bg-white z-50 shadow-2xl flex flex-col h-full overflow-y-auto overscroll-contain transform transition-transform duration-300 ease-out safe-area-bottom ${
+            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <SidebarContent isMobileDrawer={true} />
+        </aside>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════
           MOBILE: Top Header Bar (when on mobile viewports)
       ══════════════════════════════════════════════════════════════ */}
-      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 h-15 flex items-center justify-between">
-        <Link
-          to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'}
-          className="flex items-center gap-2"
-          aria-label="FoodBridge Platform Home"
-        >
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-xs">
-            <HeartHandshake className="w-4.5 h-4.5" />
-          </div>
-          <span className="font-black text-lg text-gray-900 tracking-tight">
-            Food<span className="text-emerald-600">Bridge</span>
-          </span>
-        </Link>
+      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3 sm:px-4 h-14 flex items-center justify-between gap-2 overflow-x-hidden">
+        {/* Left: Hamburger Menu Button + Logo */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(true)}
+            className="w-9 h-9 rounded-xl text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 flex items-center justify-center transition shrink-0 cursor-pointer"
+            aria-label="Open Navigation Sidebar Menu"
+            title="Open Menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
 
+          <Link
+            to={user ? (isAdmin ? '/admin/dashboard' : isDonor ? '/donor/dashboard' : isNGO ? '/ngo/dashboard' : isVolunteer ? '/volunteer/dashboard' : '/home') : '/login'}
+            onClick={closeMobile}
+            className="flex items-center gap-1.5 sm:gap-2 shrink-0 group"
+            aria-label="FoodBridge Platform Home"
+          >
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform shrink-0">
+              <HeartHandshake className="w-4.5 h-4.5" />
+            </div>
+            <span className="font-black text-base sm:text-lg text-gray-900 tracking-tight leading-none">
+              Food<span className="text-emerald-600">Bridge</span>
+            </span>
+          </Link>
+        </div>
+
+        {/* Right side: Quick Demo Switcher + Notifications + Profile Icon */}
         {user ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Quick Demo Switcher */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setDemoDropdownOpen(!demoDropdownOpen)}
-                className="min-h-[36px] px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
+                className="h-8 px-2 sm:px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-900 border border-amber-200 flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
                 title="Quick Demo Role Switch"
                 aria-label="Open Demo Account Switcher"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span className="hidden xs:inline">Demo</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span className="hidden sm:inline">Demo</span>
               </button>
 
               {demoDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 space-y-0.5">
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 space-y-0.5 animate-fade-in">
                   <div className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                     Switch Demo Account
                   </div>
@@ -804,7 +909,8 @@ export default function Navbar() {
 
             <Link
               to={profileLink}
-              className="w-8 h-8 rounded-lg overflow-hidden bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300"
+              onClick={closeMobile}
+              className="w-8 h-8 rounded-xl overflow-hidden bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300 hover:ring-2 hover:ring-emerald-400 transition shrink-0"
               title="My Profile"
               aria-label="View and Edit Profile"
             >
@@ -816,9 +922,10 @@ export default function Navbar() {
             </Link>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/login"
+              onClick={closeMobile}
               className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition shadow-xs"
             >
               Sign In
@@ -852,6 +959,7 @@ export default function Navbar() {
                 <Link
                   key={tab.path}
                   to={tab.path}
+                  onClick={closeMobile}
                   aria-label={tab.label}
                   className="relative -top-3.5 flex flex-col items-center justify-center group shrink-0 px-2 min-h-[44px]"
                 >
@@ -875,17 +983,17 @@ export default function Navbar() {
               );
             }
 
-            // More / Menu button that triggers Instagram / Spotify Bottom Sheet
+            // More / Menu button that triggers Mobile Sidebar Drawer
             if (tab.isMenuTrigger) {
-              const active = bottomSheetOpen || isMoreActive;
+              const active = mobileSidebarOpen || bottomSheetOpen || isMoreActive;
               const Icon = tab.icon;
 
               return (
                 <button
                   key="bottom-more-trigger"
                   type="button"
-                  onClick={() => setBottomSheetOpen(!bottomSheetOpen)}
-                  aria-label="Open Full Navigation Menu"
+                  onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+                  aria-label="Open Navigation Sidebar Menu"
                   className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center cursor-pointer min-h-[44px] ${
                     active
                       ? (isAdmin
@@ -920,6 +1028,7 @@ export default function Navbar() {
               <Link
                 key={tab.path || idx}
                 to={tab.path}
+                onClick={closeMobile}
                 aria-label={tab.label}
                 className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition text-center min-h-[44px] ${
                   active

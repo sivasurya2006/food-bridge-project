@@ -80,13 +80,13 @@ function AppLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50/50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white overflow-x-hidden">
       {/* Left Sidebar Navigation */}
       <Navbar />
 
       {/* Main Content Area on the Right (offset by sidebar width on desktop) */}
-      <div className="md:pl-64 lg:pl-72 flex flex-col min-h-screen">
-        <main className="flex-1 pb-20 md:pb-0">{children}</main>
+      <div className="md:pl-64 lg:pl-72 flex flex-col min-h-screen w-full max-w-full overflow-x-hidden">
+        <main className="flex-1 pb-20 md:pb-0 w-full max-w-full">{children}</main>
         <Footer />
       </div>
     </div>
