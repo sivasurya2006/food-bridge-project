@@ -91,6 +91,21 @@ export default function CreateDonation() {
     }
   };
 
+  const handleSelectPreset = ({ title, category, url }) => {
+    if (!url) return;
+    if (previewUrl && previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setSelectedFile(null);
+    setPreviewUrl(url);
+    setError('');
+    setFormData((prev) => ({
+      ...prev,
+      title: prev.title || title || '',
+      category: prev.category || category || '',
+    }));
+  };
+
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
@@ -119,7 +134,7 @@ export default function CreateDonation() {
       }
     }
 
-    const uri = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain');
+    const uri = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')).trim();
     if (uri && (uri.startsWith('http://') || uri.startsWith('https://'))) {
       handleSelectPreset({ name: 'Web Image', title: formData.title || 'Surplus Food', category: 'General Food', url: uri });
     }

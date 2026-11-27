@@ -233,7 +233,7 @@ export default function DonationDetail() {
                   You are viewing this listing in <strong>Donor Mode</strong>. Only registered charities &amp; NGOs can request surplus food.
                 </p>
                 <Link
-                  to="/donor/create-donation"
+                  to="/donor/create"
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition"
                 >
                   + Donate Food
@@ -256,7 +256,7 @@ export default function DonationDetail() {
             ) : isVolunteer ? (
               <div className="w-full p-3.5 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 flex items-center justify-between">
                 <span>Volunteers accept pickup &amp; distribution tasks after NGOs submit requests.</span>
-                <Link to="/volunteer/available-tasks" className="font-bold text-blue-700 hover:underline shrink-0 ml-3">
+                <Link to="/volunteer/tasks" className="font-bold text-blue-700 hover:underline shrink-0 ml-3">
                   View Tasks →
                 </Link>
               </div>
