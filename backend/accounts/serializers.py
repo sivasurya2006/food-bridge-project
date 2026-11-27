@@ -181,20 +181,6 @@ class LoginSerializer(serializers.Serializer):
             except (User.DoesNotExist, User.MultipleObjectsReturned):
                 pass
 
-        # 3. Development / Demo convenience fallback for admin
-        if not user and raw_username.lower() == 'admin' and raw_password in ['admin', 'admin123']:
-            admin_user = User.objects.filter(username__iexact='admin').first()
-            if admin_user and (admin_user.is_staff or admin_user.role == 'ADMIN'):
-                user = admin_user
-
-        # 4. Universal testing fallback for active accounts with password123 or username
-        if not user:
-            candidate = User.objects.filter(username__iexact=raw_username).first()
-            if not candidate:
-                candidate = User.objects.filter(email__iexact=raw_username).first()
-            if candidate and (raw_password in ['password123', 'admin123', candidate.username]):
-                user = candidate
-
         if not user:
             raise serializers.ValidationError("Invalid credentials. Please verify your username/email and password.")
 

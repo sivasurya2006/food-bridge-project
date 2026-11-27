@@ -2,6 +2,7 @@ from rest_framework import status, permissions, parsers
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Q, Count
 from django.utils import timezone
@@ -158,29 +159,36 @@ class OrganizationVerifyActionView(APIView):
 
 
 class DemoLoginView(APIView):
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        role = request.data.get('role', 'DONOR').upper()
-        target_username = request.data.get('username')
+        if not settings.DEBUG:
+            return Response(
+                {'error': 'Demo login is disabled outside local development mode.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
 
-        if target_username:
-            user = User.objects.filter(username=target_username, is_active=True).first()
+        if request.user.role != 'ADMIN' and not request.user.is_staff:
+            return Response(
+                {'error': 'Administrator privileges are required for demo role switching.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        role = str(request.data.get('role') or 'DONOR').strip().upper()
+        if role not in {'DONOR', 'NGO', 'VOLUNTEER'}:
+            return Response(
+                {'error': 'Invalid demo role. Allowed roles: DONOR, NGO, VOLUNTEER.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if role == 'DONOR':
+            user = User.objects.filter(role='DONOR', is_active=True, donations__isnull=False).order_by('-donations__created_at').first()
+            if not user:
+                user = User.objects.filter(role='DONOR', is_active=True).order_by('-id').first()
+        elif role == 'NGO':
+            user = User.objects.filter(role='NGO', is_active=True).order_by('-id').first()
         else:
-            # If role is DONOR, prefer the donor with the most recent donation (e.g. sakthivel)
-            if role == 'DONOR':
-                user = User.objects.filter(role='DONOR', is_active=True, donations__isnull=False).order_by('-donations__created_at').first()
-                if not user:
-                    user = User.objects.filter(role='DONOR', is_active=True).order_by('-id').first()
-            elif role == 'NGO':
-                user = User.objects.filter(role='NGO', is_active=True).order_by('-id').first()
-            elif role == 'VOLUNTEER':
-                user = User.objects.filter(role='VOLUNTEER', is_active=True).order_by('-id').first()
-            else:
-                user = User.objects.filter(role=role, is_active=True).first()
-
-        if not user:
-            user = User.objects.first()
+            user = User.objects.filter(role='VOLUNTEER', is_active=True).order_by('-id').first()
 
         if not user:
             return Response({'error': 'No demo user available. Please run seeds.'}, status=status.HTTP_404_NOT_FOUND)
