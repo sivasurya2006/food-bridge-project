@@ -30,9 +30,10 @@ export default function AvailableTasks() {
   const handleAccept = async (id) => {
     setAcceptingId(id);
     try {
-      await api.acceptPickupTask(id);
-      alert("Pickup task accepted! Please proceed to the donor's location.");
-      navigate('/volunteer/dashboard');
+      const res = await api.acceptPickupTask(id);
+      navigate('/volunteer/dashboard', {
+        state: { acceptedPickup: res.data?.pickup || null },
+      });
     } catch (err) {
       alert(err.response?.data?.error || "Failed to accept task. It may have already been accepted by another volunteer.");
       fetchTasks();
@@ -104,7 +105,7 @@ export default function AvailableTasks() {
                     <div>
                       <strong className="text-gray-900 block">Pickup (Donor):</strong>
                       <span>{task.donor_username}</span>
-                      <p className="text-gray-500 text-[11px]">{task.pickup_location}</p>
+                      <p className="text-gray-500 text-[11px]">{task.pickup_full_address || task.pickup_location}</p>
                     </div>
                   </div>
 
@@ -113,7 +114,7 @@ export default function AvailableTasks() {
                     <div>
                       <strong className="text-gray-900 block">Delivery (NGO):</strong>
                       <span>{task.receiver_org_name || task.receiver_username}</span>
-                      <p className="text-gray-500 text-[11px]">{task.receiver_address || 'NGO Shelter Facility'}</p>
+                      <p className="text-gray-500 text-[11px]">{task.delivery_full_address || task.receiver_address || 'NGO Shelter Facility'}</p>
                     </div>
                   </div>
                 </div>

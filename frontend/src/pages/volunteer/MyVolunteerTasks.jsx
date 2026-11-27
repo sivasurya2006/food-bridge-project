@@ -2,14 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import VerifyOtpModal from '../../components/VerifyOtpModal';
+import PickupNavigationModal from '../../components/PickupNavigationModal';
 import {
-  Truck, ArrowLeft, KeyRound, CheckCircle2, Clock, MapPin, Building2
+  Truck, ArrowLeft, KeyRound, CheckCircle2, Clock, MapPin, Building2, Navigation
 } from 'lucide-react';
 
 export default function MyVolunteerTasks() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPickup, setSelectedPickup] = useState(null);
+  const [selectedMapPickup, setSelectedMapPickup] = useState(null);
 
   const fetchTasks = async () => {
     try {
@@ -98,11 +100,33 @@ export default function MyVolunteerTasks() {
                   <span>From: {task.donor_username}</span>
                   <span>To: {task.receiver_org_name || task.receiver_username}</span>
                 </div>
+
+                <div className="text-[11px] text-gray-500 space-y-0.5">
+                  <p className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span><strong>Pickup:</strong> {task.pickup_full_address || task.pickup_location}</span>
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <Building2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span><strong>Delivery:</strong> {task.delivery_full_address || task.receiver_address || 'NGO Shelter Facility'}</span>
+                  </p>
+                </div>
               </div>
 
-              <div className="self-end md:self-center shrink-0">
+              <div className="self-end md:self-center shrink-0 flex flex-wrap items-center gap-2">
+                {(task.status === 'ASSIGNED' || task.status === 'IN_TRANSIT') && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMapPickup(task)}
+                    className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5"
+                  >
+                    <Navigation className="w-4 h-4" /> Maps &amp; Address
+                  </button>
+                )}
+
                 {task.status === 'ASSIGNED' && (
                   <button
+                    type="button"
                     onClick={() => setSelectedPickup(task)}
                     className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5"
                   >
@@ -126,6 +150,15 @@ export default function MyVolunteerTasks() {
             </div>
           ))}
         </div>
+      )}
+
+      {selectedMapPickup && (
+        <PickupNavigationModal
+          key={selectedMapPickup.id}
+          pickup={selectedMapPickup}
+          onClose={() => setSelectedMapPickup(null)}
+          onEnterOtp={(pickup) => setSelectedPickup(pickup)}
+        />
       )}
 
       {selectedPickup && (
