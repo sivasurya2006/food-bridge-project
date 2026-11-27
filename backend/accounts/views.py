@@ -70,10 +70,32 @@ class MeView(APIView):
         user = request.user
         data = request.data
 
+        # Validate email uniqueness and normalize to lowercase if provided
+        if 'email' in data:
+            new_email = str(data.get('email') or '').strip().lower()
+            if not new_email:
+                return Response({'error': 'Email address cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
+            if User.objects.filter(email__iexact=new_email).exclude(pk=user.pk).exists():
+                return Response({'error': 'An account with this email address already exists.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Validate password update before mutating user
+        new_password = data.get('new_password')
+        if new_password:
+            current_password = data.get('current_password')
+            if not current_password:
+                return Response({'error': 'Current password is required to set a new password.'}, status=status.HTTP_400_BAD_REQUEST)
+            if not user.check_password(current_password):
+                return Response({'error': 'Current password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
+            if len(str(new_password)) < 6:
+                return Response({'error': 'New password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+
         # Update basic user fields
-        for field in ['phone', 'address', 'city', 'pincode', 'first_name', 'last_name', 'email', 'donor_type']:
+        for field in ['phone', 'address', 'city', 'pincode', 'first_name', 'last_name', 'donor_type']:
             if field in data:
                 setattr(user, field, data[field])
+
+        if 'email' in data:
+            user.email = str(data.get('email') or '').strip().lower()
 
         # Handle avatar file upload or removal
         if 'avatar' in request.FILES:
@@ -81,14 +103,8 @@ class MeView(APIView):
         elif 'avatar' in data and (data['avatar'] == '' or data['avatar'] is None or data['avatar'] == 'null'):
             user.avatar = None
 
-        # Password update if requested
-        if 'new_password' in data and data['new_password']:
-            current_password = data.get('current_password')
-            if current_password and not user.check_password(current_password):
-                return Response({'error': 'Current password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
-            if len(data['new_password']) < 6:
-                return Response({'error': 'New password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
-            user.set_password(data['new_password'])
+        if new_password:
+            user.set_password(new_password)
 
         user.save()
 
@@ -123,7 +139,9 @@ class OrganizationVerificationListView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        # Admin or NGO can view
+        if request.user.role != 'ADMIN' and not request.user.is_staff:
+            return Response({'error': 'Only administrators can view organisation verifications.'}, status=status.HTTP_403_FORBIDDEN)
+
         orgs = OrganizationProfile.objects.all().select_related('user')
         serializer = OrganizationProfileSerializer(orgs, many=True)
         return Response(serializer.data)
@@ -392,6 +410,9 @@ class AdminPlatformSettingsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        if request.user.role != 'ADMIN' and not request.user.is_staff:
+            return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
+
         settings_qs = PlatformSetting.objects.all()
         settings_dict = {s.key: s.value for s in settings_qs}
         return Response(settings_dict)
@@ -399,6 +420,9 @@ class AdminPlatformSettingsView(APIView):
     def post(self, request):
         if request.user.role != 'ADMIN' and not request.user.is_staff:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
+
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Settings payload must be a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
 
         data = request.data
         for k, v in data.items():

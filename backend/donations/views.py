@@ -232,6 +232,9 @@ class DonorIncomingRequestsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        if request.user.role not in ['DONOR', 'ADMIN'] and not request.user.is_staff:
+            return Response({'error': 'Only registered donors or administrators can view incoming requests.'}, status=status.HTTP_403_FORBIDDEN)
+
         if request.user.role == 'ADMIN':
             requests = DonationRequest.objects.all().order_by('-created_at')
         else:

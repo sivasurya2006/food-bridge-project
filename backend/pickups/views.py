@@ -12,6 +12,9 @@ class VolunteerAvailableTasksView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        if request.user.role not in ['VOLUNTEER', 'ADMIN'] and not request.user.is_staff:
+            return Response({'error': 'Only registered volunteers or administrators can view available pickup tasks.'}, status=status.HTTP_403_FORBIDDEN)
+
         # List tasks ready for volunteer pickup
         pickups = Pickup.objects.filter(status='AWAITING_VOLUNTEER').order_by('donation_request__donation__pickup_deadline')
         serializer = PickupSerializer(pickups, many=True, context={'request': request})
@@ -74,6 +77,9 @@ class VolunteerMyTasksView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        if request.user.role not in ['VOLUNTEER', 'ADMIN'] and not request.user.is_staff:
+            return Response({'error': 'Only registered volunteers or administrators can view volunteer tasks.'}, status=status.HTTP_403_FORBIDDEN)
+
         pickups = Pickup.objects.filter(volunteer=request.user).order_by('-updated_at')
         serializer = PickupSerializer(pickups, many=True, context={'request': request})
         return Response(serializer.data)
@@ -124,6 +130,9 @@ class NGOActiveDeliveriesView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        if request.user.role not in ['NGO', 'ADMIN'] and not request.user.is_staff:
+            return Response({'error': 'Only registered NGOs or administrators can view active deliveries.'}, status=status.HTTP_403_FORBIDDEN)
+
         pickups = Pickup.objects.filter(
             donation_request__receiver=request.user,
             status__in=['ASSIGNED', 'IN_TRANSIT']
@@ -215,6 +224,9 @@ class DonorPickupsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        if request.user.role not in ['DONOR', 'ADMIN'] and not request.user.is_staff:
+            return Response({'error': 'Only registered donors or administrators can view donor pickups.'}, status=status.HTTP_403_FORBIDDEN)
+
         if request.user.role == 'ADMIN':
             pickups = Pickup.objects.all().order_by('-created_at')
         else:
