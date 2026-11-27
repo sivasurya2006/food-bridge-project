@@ -141,7 +141,7 @@ class RegisterSerializer(serializers.ModelSerializer):
                 address=user.address or '',
                 city=user.city or '',
                 pincode=user.pincode or '',
-                verification_status='approved'  # Approved for active platform testing
+                verification_status='pending'
             )
         elif user.role == 'VOLUNTEER':
             VolunteerProfile.objects.create(

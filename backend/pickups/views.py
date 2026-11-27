@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .models import Pickup
 from .serializers import PickupSerializer
+from donations.models import FoodDonation
 from notifications.models import Notification
 from accounts.models import AuditLog
 
@@ -15,8 +16,12 @@ class VolunteerAvailableTasksView(APIView):
         if request.user.role not in ['VOLUNTEER', 'ADMIN'] and not request.user.is_staff:
             return Response({'error': 'Only registered volunteers or administrators can view available pickup tasks.'}, status=status.HTTP_403_FORBIDDEN)
 
-        # List tasks ready for volunteer pickup
-        pickups = Pickup.objects.filter(status='AWAITING_VOLUNTEER').order_by('donation_request__donation__pickup_deadline')
+        # List tasks ready for volunteer pickup (exclude cancelled or completed donations)
+        pickups = Pickup.objects.filter(
+            status='AWAITING_VOLUNTEER'
+        ).exclude(
+            donation_request__donation__status__in=['CANCELLED', 'COMPLETED']
+        ).order_by('donation_request__donation__pickup_deadline')
         serializer = PickupSerializer(pickups, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -145,21 +150,23 @@ class NGOConfirmReceiptView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        try:
-            pickup = Pickup.objects.get(pk=pk)
-        except Pickup.DoesNotExist:
-            return Response({'error': 'Pickup task not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        # STRICT ROLE CHECK: Only the receiving NGO or Admin can confirm delivery
-        if pickup.donation_request.receiver != request.user and request.user.role != 'ADMIN':
-            return Response({
-                'error': 'Permission denied. Only the recipient organisation can confirm receipt of food delivery.'
-            }, status=status.HTTP_403_FORBIDDEN)
-
-        if pickup.status != 'IN_TRANSIT' and pickup.status != 'ASSIGNED':
-            return Response({'error': f'Cannot confirm receipt for pickup with status {pickup.status}.'}, status=status.HTTP_400_BAD_REQUEST)
-
         with transaction.atomic():
+            try:
+                pickup = Pickup.objects.select_for_update().get(pk=pk)
+            except Pickup.DoesNotExist:
+                return Response({'error': 'Pickup task not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+            # STRICT ROLE CHECK: Only the receiving NGO or Admin can confirm delivery
+            if pickup.donation_request.receiver != request.user and request.user.role != 'ADMIN':
+                return Response({
+                    'error': 'Permission denied. Only the recipient organisation can confirm receipt of food delivery.'
+                }, status=status.HTTP_403_FORBIDDEN)
+
+            if pickup.status != 'IN_TRANSIT':
+                return Response({
+                    'error': f'Cannot confirm receipt for pickup with status {pickup.status}. Volunteer must verify pickup OTP first.'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             pickup.status = 'DELIVERED'
             pickup.delivery_time = timezone.now()
             pickup.save()
@@ -174,9 +181,14 @@ class NGOConfirmReceiptView(APIView):
                 vol_prof.deliveries_completed += 1
                 vol_prof.save()
 
-            # Check if total donation is fully fulfilled
-            donation = req.donation
-            if donation.reserved_quantity >= donation.quantity:
+            # Only complete the parent donation when all allocated quantity and active requests/pickups are completed
+            donation = FoodDonation.objects.select_for_update().get(pk=req.donation_id)
+            has_open_requests = donation.requests.filter(status__in=['PENDING', 'APPROVED']).exists()
+            has_open_pickups = Pickup.objects.filter(
+                donation_request__donation=donation,
+                status__in=['AWAITING_VOLUNTEER', 'ASSIGNED', 'IN_TRANSIT'],
+            ).exists()
+            if donation.reserved_quantity >= donation.quantity and not has_open_requests and not has_open_pickups:
                 donation.status = 'COMPLETED'
                 donation.save()
 

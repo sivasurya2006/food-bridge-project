@@ -121,28 +121,51 @@ class DonationCancelView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        try:
-            donation = FoodDonation.objects.get(pk=pk)
-        except FoodDonation.DoesNotExist:
-            return Response({'error': 'Donation not found.'}, status=status.HTTP_404_NOT_FOUND)
+        with transaction.atomic():
+            try:
+                donation = FoodDonation.objects.select_for_update().get(pk=pk)
+            except FoodDonation.DoesNotExist:
+                return Response({'error': 'Donation not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        if donation.donor != request.user and request.user.role != 'ADMIN':
-            return Response({'error': 'Only the donor or administrator can cancel this donation.'}, status=status.HTTP_403_FORBIDDEN)
+            if donation.donor != request.user and request.user.role != 'ADMIN':
+                return Response({'error': 'Only the donor or administrator can cancel this donation.'}, status=status.HTTP_403_FORBIDDEN)
 
-        donation.status = 'CANCELLED'
-        donation.save()
+            if donation.status == 'COMPLETED':
+                return Response({'error': 'Cannot cancel a completed donation.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Cancel pending requests
-        pending_requests = donation.requests.filter(status='PENDING')
-        for req in pending_requests:
-            req.status = 'CANCELLED'
-            req.save()
-            Notification.objects.create(
-                user=req.receiver,
-                title='Donation Cancelled',
-                message=f"The donation '{donation.title}' you requested was cancelled by the donor.",
-                notification_type='warning'
-            )
+            if donation.status == 'CANCELLED':
+                return Response({'error': 'This donation is already cancelled.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            donation.status = 'CANCELLED'
+            donation.save()
+
+            # Cancel pending and approved requests
+            active_requests = donation.requests.filter(status__in=['PENDING', 'APPROVED']).select_related('receiver')
+            for req in active_requests:
+                req.status = 'CANCELLED'
+                req.save()
+                Notification.objects.create(
+                    user=req.receiver,
+                    title='Donation Cancelled',
+                    message=f"The donation '{donation.title}' you requested was cancelled by the donor.",
+                    notification_type='warning'
+                )
+
+            # Cancel non-delivered pickup tasks so they cannot be accepted or delivered
+            active_pickups = Pickup.objects.select_for_update().filter(
+                donation_request__donation=donation,
+                status__in=['AWAITING_VOLUNTEER', 'ASSIGNED', 'IN_TRANSIT'],
+            ).select_related('volunteer')
+            for pickup in active_pickups:
+                pickup.status = 'CANCELLED'
+                pickup.save()
+                if pickup.volunteer:
+                    Notification.objects.create(
+                        user=pickup.volunteer,
+                        title='Pickup Task Cancelled',
+                        message=f"The pickup task for '{donation.title}' was cancelled because the donation was cancelled.",
+                        notification_type='warning'
+                    )
 
         return Response({'message': 'Donation cancelled successfully.'})
 
@@ -164,6 +187,14 @@ class CreateDonationRequestView(APIView):
     def post(self, request, pk):
         if request.user.role not in ['NGO', 'ADMIN']:
             return Response({'error': 'Only registered NGOs can submit food donation requests.'}, status=status.HTTP_403_FORBIDDEN)
+
+        if request.user.role == 'NGO':
+            org_profile = getattr(request.user, 'org_profile', None)
+            if not org_profile or org_profile.verification_status != 'approved':
+                return Response(
+                    {'error': 'Your NGO organisation must be verified and approved before submitting food requests.'},
+                    status=status.HTTP_403_FORBIDDEN
+                )
 
         with transaction.atomic():
             try:
@@ -247,20 +278,27 @@ class ApproveRequestView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        try:
-            req = DonationRequest.objects.get(pk=pk)
-        except DonationRequest.DoesNotExist:
-            return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        if req.donation.donor != request.user and request.user.role != 'ADMIN':
-            return Response({'error': 'Only the donor can approve this request.'}, status=status.HTTP_403_FORBIDDEN)
-
-        if req.status != 'PENDING':
-            return Response({'error': f'Cannot approve a request with status {req.status}.'}, status=status.HTTP_400_BAD_REQUEST)
-
         # Use database transaction with row-level locking
         with transaction.atomic():
-            donation = FoodDonation.objects.select_for_update().get(pk=req.donation.id)
+            try:
+                req = DonationRequest.objects.select_for_update().get(pk=pk)
+            except DonationRequest.DoesNotExist:
+                return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+            donation = FoodDonation.objects.select_for_update().get(pk=req.donation_id)
+
+            if donation.donor != request.user and request.user.role != 'ADMIN':
+                return Response({'error': 'Only the donor can approve this request.'}, status=status.HTTP_403_FORBIDDEN)
+
+            if req.status != 'PENDING':
+                return Response({'error': f'Cannot approve a request with status {req.status}.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            donation.update_status()
+            if donation.status not in ['AVAILABLE', 'RESERVED'] or donation.is_expired:
+                return Response(
+                    {'error': f'Cannot approve request because this donation is {donation.status.lower()}.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
 
             # Ensure quantity is properly reserved (supporting both new hold model and older records)
             total_active_qty = sum(
@@ -312,24 +350,25 @@ class RejectRequestView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        try:
-            req = DonationRequest.objects.get(pk=pk)
-        except DonationRequest.DoesNotExist:
-            return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        if req.donation.donor != request.user and request.user.role != 'ADMIN':
-            return Response({'error': 'Only the donor can reject this request.'}, status=status.HTTP_403_FORBIDDEN)
-
-        if req.status != 'PENDING':
-            return Response({'error': f'Cannot reject a request with status {req.status}.'}, status=status.HTTP_400_BAD_REQUEST)
-
         with transaction.atomic():
+            try:
+                req = DonationRequest.objects.select_for_update().get(pk=pk)
+            except DonationRequest.DoesNotExist:
+                return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+            donation = FoodDonation.objects.select_for_update().get(pk=req.donation_id)
+
+            if donation.donor != request.user and request.user.role != 'ADMIN':
+                return Response({'error': 'Only the donor can reject this request.'}, status=status.HTTP_403_FORBIDDEN)
+
+            if req.status != 'PENDING':
+                return Response({'error': f'Cannot reject a request with status {req.status}.'}, status=status.HTTP_400_BAD_REQUEST)
+
             req.status = 'REJECTED'
             req.reviewed_at = timezone.now()
             req.save()
 
             # Release reserved quantity back to available
-            donation = FoodDonation.objects.select_for_update().get(pk=req.donation.id)
             donation.reserved_quantity = max(0, donation.reserved_quantity - req.requested_quantity)
             donation.save()
             donation.update_status()
@@ -350,23 +389,24 @@ class CancelRequestView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        try:
-            req = DonationRequest.objects.get(pk=pk)
-        except DonationRequest.DoesNotExist:
-            return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        if req.receiver != request.user and request.user.role != 'ADMIN':
-            return Response({'error': 'Only the requesting NGO or an administrator can cancel this request.'}, status=status.HTTP_403_FORBIDDEN)
-
-        if req.status != 'PENDING':
-            return Response({'error': f'Only pending requests can be cancelled. Current status is {req.status}.'}, status=status.HTTP_400_BAD_REQUEST)
-
         with transaction.atomic():
+            try:
+                req = DonationRequest.objects.select_for_update().get(pk=pk)
+            except DonationRequest.DoesNotExist:
+                return Response({'error': 'Request not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+            donation = FoodDonation.objects.select_for_update().get(pk=req.donation_id)
+
+            if req.receiver != request.user and request.user.role != 'ADMIN':
+                return Response({'error': 'Only the requesting NGO or an administrator can cancel this request.'}, status=status.HTTP_403_FORBIDDEN)
+
+            if req.status != 'PENDING':
+                return Response({'error': f'Only pending requests can be cancelled. Current status is {req.status}.'}, status=status.HTTP_400_BAD_REQUEST)
+
             req.status = 'CANCELLED'
             req.save()
 
             # Release reserved quantity back to available
-            donation = FoodDonation.objects.select_for_update().get(pk=req.donation.id)
             donation.reserved_quantity = max(0, donation.reserved_quantity - req.requested_quantity)
             donation.save()
             donation.update_status()
